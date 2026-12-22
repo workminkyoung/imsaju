@@ -80,3 +80,17 @@
 | `cardSample.png` | 1065×1476 | 앞면 배치 참고용(화면에 안 씀, 예전 초록 테마 그대로) |
 | `cardPlace.png` | 160×222 | 궁합 A/B 칸 |
 | `btnDefault/Hover/Pressed/Disabled.png` | 86×40 | 궁합보기 버튼 4상태 |
+
+### 계절 그림 (`public/season/`)
+
+메인 화면 배경은 `SeasonField.tsx` 가, 돌아다니는 양은 `SheepFlock.tsx` 가 그린다. 양은 배경 그림의
+언덕선 위를 걸으므로, 들판 그림을 바꾸면 `SheepFlock.tsx` 의 `hillY` 도 함께 고친다.
+
+| 파일 | 크기 | 쓰임 |
+|---|---|---|
+| `field.png` | 360×225 | 메인 들판 배경(양 없음) |
+| `fieldMobile.png` | 98×211 | 640px 미만 들판 배경 |
+| `sun.png` | 54×54 | 검붉은 해(`#641a1e`). 글자 丁未 는 CSS 로 얹는다 |
+| `sheepFace.png` | 26×26 | 카드 앞면 캐릭터 자리 |
+| `walkRed.png` · `walkWhite.png` | 150×24 | 양 동작 5프레임(서기·걷기 2장·풀 뜯기·눈 감기) |
+| `sheepRed.png` | 30×24 | 카드 뒷면 |

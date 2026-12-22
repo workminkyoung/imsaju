@@ -328,3 +328,135 @@ body {
   border-radius: 0.5rem;
   pointer-events: none;
 }
+
+/* ── 붉은 양의 해(2027 정미년) 들판 ─────────────────────────────────────── */
+
+/*
+  메인 화면 뒤에 깔리는 픽셀 들판. 안쪽 .season-world 가 배경 그림과 같은 비율로 화면을
+  덮고(cover), 양은 그 안에 % 로 놓인다. 그래서 화면 크기가 바뀌어도 발이 언덕에 붙어 있다.
+  아래(들판)를 기준으로 맞추고, 좌우가 잘리는 폭에서는 붉은 양이 있는 오른쪽을 남긴다.
+*/
+.season-field {
+  position: absolute;
+  inset: 0;
+  z-index: -10;
+  overflow: hidden;
+  container-type: size;
+  pointer-events: none;
+}
+.season-world {
+  position: absolute;
+  bottom: 0;
+  background: center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+}
+.season-world-desktop {
+  right: 0;
+  width: max(100cqw, 100cqh * 360 / 225);
+  aspect-ratio: 360 / 225;
+  background-image: url(/season/field.png);
+}
+.season-world-mobile {
+  display: none;
+  left: 50%;
+  width: max(100cqw, 100cqh * 98 / 211);
+  aspect-ratio: 98 / 211;
+  transform: translateX(-50%);
+  background-image: url(/season/fieldMobile.png);
+}
+@media (max-width: 639px) {
+  .season-world-desktop {
+    display: none;
+  }
+  .season-world-mobile {
+    display: block;
+  }
+}
+
+.season-sheep {
+  position: absolute;
+  pointer-events: auto;
+}
+/* 다섯 프레임짜리 시트. 어느 프레임을 보일지는 SheepFlock.tsx 가 정한다 */
+.season-sheep-sprite {
+  width: 100%;
+  height: 100%;
+  background-size: 500% 100%;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+
+/* 양을 눌렀을 때 뜨는 말풍선 */
+.season-bubble {
+  position: absolute;
+  bottom: 104%;
+  padding: 5px 9px;
+  border: 2px solid var(--px-outline);
+  background: #fffaf0;
+  color: var(--px-deep);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+  box-shadow: 2px 2px 0 var(--px-outline);
+  animation: season-bubble 1.6s steps(12) both;
+}
+@keyframes season-bubble {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  12%,
+  80% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+/* 함께 튀는 픽셀 반짝이. 카드의 ✦ 무늬와 같은 십자 모양이다 */
+.season-spark {
+  position: absolute;
+  top: 20%;
+  left: calc(50% - 6px);
+  width: 12px;
+  height: 12px;
+  background:
+    linear-gradient(var(--spark), var(--spark)) center / 100% 4px no-repeat,
+    linear-gradient(var(--spark), var(--spark)) center / 4px 100% no-repeat;
+  opacity: 0;
+  animation: season-spark 0.7s steps(8) both;
+}
+@keyframes season-spark {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--drift), -52px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .season-bubble {
+    animation: none;
+  }
+  .season-spark {
+    display: none;
+  }
+}
+
+/* display 는 여기서 정하지 않는다. 레이어 밖 규칙이라 hidden 같은 유틸리티를 이겨 버린다 */
+.season-sun {
+  position: absolute;
+  background: url(/season/sun.png) center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  color: var(--px-cream-ink);
+  pointer-events: none;
+}

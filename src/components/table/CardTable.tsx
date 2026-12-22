@@ -8,6 +8,7 @@ import { DropSlots, type Landing } from './DropSlots';
 import { CardFront } from './TableCard';
 import { FanTuner } from './FanTuner';
 import { TableHelp } from './TableHelp';
+import { SeasonField } from './SeasonField';
 import {
   CARD_BASE_H,
   DEFAULT_FAN_CONFIG,
@@ -231,6 +232,8 @@ export function CardTable() {
   return (
     <FanConfigProvider value={config}>
       <div className="relative flex flex-1 flex-col">
+        <SeasonField />
+
         {/* 위쪽 — 궁합 슬롯과 안내. 여기까지는 가운데 폭을 지킨다. */}
         <div className="page-shell">
           {/*
