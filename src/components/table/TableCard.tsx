@@ -6,7 +6,7 @@ import { cardSize, useFanConfig } from './fanConfig';
 import { ELEMENTS, type Element } from '@/lib/saju/constants';
 
 /**
- * 앞면 위 오행 색. 배경이 짙은 초록이라 UI 공통색(ELEMENT_COLOR)은 묻힌다.
+ * 앞면 위 오행 색. 배경이 짙은 적갈색이라 UI 공통색(ELEMENT_COLOR)은 묻힌다.
  * 디자인 시스템의 밝은 오행색(--px-*)을 쓴다.
  */
 const FACE_ELEMENT_COLOR: Record<Element, string> = {
@@ -48,10 +48,10 @@ export function TableCard(props: Props) {
         style={{
           width: cardW,
           height: cardH,
-          // 배경(초록) 위에 놓이므로 반투명 크림 점선 + 흰 글자
+          // 붉은 들판 위에 놓이므로 짙은 바탕에 크림 점선 + 크림 글자
           borderColor: 'var(--px-cream)',
-          background: 'rgb(255 255 255 / 0.1)',
-          color: 'var(--px-on-bg)',
+          background: 'color-mix(in srgb, var(--px-deep) 60%, transparent)',
+          color: 'var(--px-cream-ink)',
         }}
         aria-label="카드 추가"
       >
@@ -128,7 +128,7 @@ export function TableCard(props: Props) {
           <CardFront profile={profile} />
         </div>
 
-        {/* 뒷면 — 개인정보 없이 행동만. 앞면 그림처럼 짙은 초록 바탕에 크림 테두리 + 안쪽 선 */}
+        {/* 뒷면 — 개인정보 없이 행동만. 앞면 그림처럼 짙은 적갈색 바탕에 크림 테두리 + 안쪽 선 */}
         <div
           className="table-card-face absolute inset-0 flex flex-col items-center justify-center gap-2 rounded-xl border-2 p-2.5"
           style={{
@@ -139,6 +139,13 @@ export function TableCard(props: Props) {
             boxShadow: '0 2px 10px rgb(0 0 0 / 0.18), inset 0 0 0 4px var(--px-deep), inset 0 0 0 6px var(--px-line)',
           }}
         >
+          <img
+            src="/season/sheepRed.png"
+            alt=""
+            draggable={false}
+            className="pixelated mb-2"
+            style={{ width: 90, height: 72 }}
+          />
           <button
             type="button"
             onClick={(e) => { e.stopPropagation(); onViewSaju(); }}
@@ -165,7 +172,7 @@ export function TableCard(props: Props) {
 /**
  * 앞면. 배경 이미지(cardSample.png 참고)의 빈칸에 맞춰 이미지 대비 % 좌표로 배치하고,
  * 글자는 카드 폭 기준(cqw)으로 잡아 카드 크기가 바뀌어도 자리가 유지되게 한다.
- * 가운데 괄호 틀(캐릭터 자리)은 아직 비워 둔다.
+ * 가운데 괄호 틀(캐릭터 자리)에는 올해의 붉은 양 얼굴을 넣는다.
  */
 export function CardFront({ profile }: { profile: PublicProfile }) {
   const { face } = profile;
@@ -192,6 +199,15 @@ export function CardFront({ profile }: { profile: PublicProfile }) {
         */}
         {profile.label} 프로
       </span>
+
+      {/* 붉은 양 얼굴 — 가운데 괄호 틀 안 */}
+      <img
+        src="/season/sheepFace.png"
+        alt=""
+        draggable={false}
+        className="pixelated absolute"
+        style={{ left: '40.2%', width: '19.6%', top: '19.7%' }}
+      />
 
       {face && (
         <>

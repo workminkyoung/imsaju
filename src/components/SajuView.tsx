@@ -62,7 +62,7 @@ export function SajuView({ profileId, name, chart, savedReading }: Props) {
         <svg
           viewBox="0 0 24 24"
           fill="none"
-          stroke="var(--accent)"
+          stroke="var(--px-on-bg-accent)"
           strokeWidth="1.6"
           strokeLinecap="round"
           strokeLinejoin="round"

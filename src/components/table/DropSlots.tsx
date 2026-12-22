@@ -47,7 +47,7 @@ export function DropSlots({ slots, hovered, onClear, slotRefs, landing }: Props)
           <div key={index} className="flex flex-col items-center gap-2">
             <span
               className="text-xs font-semibold tracking-[0.2em]"
-              style={{ color: active ? 'var(--px-cream)' : 'var(--px-on-bg)' }}
+              style={{ color: active ? 'var(--px-on-bg-accent)' : 'var(--px-on-bg)' }}
             >
               {LABELS[index]}
             </span>

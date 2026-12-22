@@ -55,7 +55,7 @@ export default function SajuPage() {
     <main className="page-top page-shell space-y-4 pb-12">
       <Link
         href="/"
-        className="inline-block text-xs text-[var(--text-muted)] transition hover:text-[var(--px-cream)]"
+        className="inline-block text-xs text-[var(--text-muted)] transition hover:text-[var(--px-on-bg-accent)]"
       >
         ← 카드 테이블로
       </Link>

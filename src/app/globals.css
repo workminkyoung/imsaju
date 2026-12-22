@@ -4,22 +4,25 @@
   픽셀 디자인 시스템 — 카드·버튼 이미지에서 뽑은 색. 설명은 docs/design-system.md
 */
 :root {
-  --px-bg: #548463;
-  --px-on-bg: #ffffff;
-  --px-on-bg-muted: rgb(255 255 255 / 0.72);
+  --px-bg: #eee3c4;
+  --px-on-bg: #3a1014;
+  --px-on-bg-muted: #6b3a34;
+  /* 배경이 크림색이라 크림 강조는 묻힌다. 배경 위 링크 hover·포커스는 이 색을 쓴다 */
+  --px-on-bg-accent: #a32a26;
   --px-cream: #e0d8b0;
   --px-cream-ink: #f3ecd0;
-  --px-deep: #133829;
-  --px-panel: #1d4e39;
-  --px-line: #408058;
-  --px-slot: #456d53;
+  --px-deep: #3a1014;
+  --px-panel: #561a1e;
+  --px-line: #b5524a;
+  --px-slot: #7a2e2e;
   --px-outline: #282020;
-  --px-btn: #507f61;
-  --px-btn-hover: #88b382;
-  --px-btn-pressed: #375a43;
-  --px-btn-disabled: #818d81;
+  --px-btn: #b8402f;
+  --px-btn-ink: #ffffff;
+  --px-btn-hover: #cf553d;
+  --px-btn-pressed: #7a2622;
+  --px-btn-disabled: #87706c;
 
-  /* 짙은 초록 카드 위 오행색 — UI 공통 오행색(--wood 등)보다 밝다 */
+  /* 짙은 적갈색 카드 위 오행색 — UI 공통 오행색(--wood 등)보다 밝다 */
   --px-wood: #5fd18a;
   --px-fire: #ff6b6b;
   --px-earth: #e8b85a;
@@ -35,14 +38,14 @@
 */
 :root {
   --bg: var(--px-bg);
-  /* 패널(.card·.surface) — 카드 안 패널처럼 짙은 초록 */
+  /* 패널(.card·.surface) — 카드 안 패널처럼 짙은 적갈색 */
   --surface: var(--px-panel);
   --surface-sunken: var(--px-deep);
   --border: var(--px-line);
   /* 패널 안 글자 */
   --panel-text: var(--px-cream-ink);
   --panel-text-muted: rgb(243 236 208 / 0.68);
-  /* 바탕(배경) 위 글자. 패널 안에서는 아래 .card/.surface 가 panel-* 로 되돌린다 */
+  /* 바탕(배경) 위 글자는 짙은 적갈색. 패널 안에서는 아래 .card/.surface 가 panel-* 로 되돌린다 */
   --text: var(--px-on-bg);
   --text-muted: var(--px-on-bg-muted);
   /* 강조 — 크림. 크림 바탕 위 글자는 --on-accent */
@@ -50,7 +53,7 @@
   --accent-soft: var(--px-slot);
   --on-accent: var(--px-deep);
 
-  /* 오행 색 — 계산 결과와 UI가 같은 값을 쓴다. 패널이 짙은 초록이라 밝은 톤 */
+  /* 오행 색 — 계산 결과와 UI가 같은 값을 쓴다. 패널이 짙은 적갈색이라 밝은 톤 */
   --wood: var(--px-wood);
   --fire: var(--px-fire);
   --earth: var(--px-earth);
@@ -70,8 +73,8 @@
 }
 
 html {
-  /* 패널이 늘 짙은 초록이라 폼 컨트롤·스크롤바도 어두운 쪽으로 */
-  color-scheme: dark;
+  /* 페이지 바탕은 밝고 패널만 어둡다. 패널 안은 아래 .card/.surface 가 dark 로 바꾼다 */
+  color-scheme: light;
 }
 
 body {
@@ -119,7 +122,7 @@ body {
 }
 
 /*
-  패널 범위. 배경 위 글자는 흰색이지만 패널 바탕은 밝으니(다크 모드는 어두우니)
+  패널 범위. 배경 위 글자는 짙은 적갈색이지만 패널 바탕도 어두우니
   그 안에서는 글자 토큰을 패널용으로 되돌린다. .card 가 아닌 패널은 .surface 를 붙인다.
 */
 .card,
@@ -128,6 +131,7 @@ body {
   --text: var(--panel-text);
   --text-muted: var(--panel-text-muted);
   color: var(--text);
+  color-scheme: dark;
 }
 
 /*
@@ -211,7 +215,7 @@ body {
   --card-face: #35302a;
 }
 
-/* 카드 앞면 글자색 — 배경 이미지가 모드와 상관없이 짙은 초록이라 한 가지 색만 쓴다 */
+/* 카드 앞면 글자색 — 배경 이미지가 모드와 상관없이 짙은 적갈색이라 한 가지 색만 쓴다 */
 :root {
   --card-ink: var(--px-cream-ink);
 }
@@ -245,7 +249,7 @@ body {
   cursor: not-allowed;
 }
 .px-btn-compat:focus-visible {
-  outline: 2px solid var(--px-cream);
+  outline: 2px solid var(--px-on-bg-accent);
   outline-offset: 3px;
 }
 
@@ -256,7 +260,7 @@ body {
 .px-btn {
   @apply rounded-lg font-semibold transition;
   background: var(--px-btn);
-  color: var(--px-on-bg);
+  color: var(--px-btn-ink);
   border: 2px solid var(--px-outline);
   box-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.2);
 }
@@ -297,7 +301,7 @@ body {
 }
 .px-btn-accent:disabled {
   background: var(--px-btn-disabled);
-  color: var(--px-on-bg);
+  color: var(--px-btn-ink);
   cursor: not-allowed;
 }
 .px-btn-accent:focus-visible {

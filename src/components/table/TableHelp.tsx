@@ -48,9 +48,9 @@ export function TableHelp() {
         aria-label={open ? '도움말 닫기' : '도움말 보기'}
         className="flex size-6 items-center justify-center rounded-full border text-[11px] leading-none font-bold transition hover:brightness-125"
         style={{
-          borderColor: open ? 'var(--px-cream)' : 'var(--px-on-bg)',
-          color: open ? 'var(--px-cream)' : 'var(--text-muted)',
-          background: open ? 'rgb(255 255 255 / 0.15)' : 'transparent',
+          borderColor: open ? 'var(--px-on-bg-accent)' : 'var(--px-on-bg)',
+          color: open ? 'var(--px-on-bg-accent)' : 'var(--text-muted)',
+          background: open ? 'rgb(255 255 255 / 0.4)' : 'transparent',
         }}
       >
         ?

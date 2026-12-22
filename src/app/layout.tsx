@@ -16,7 +16,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           바깥 틀은 높이만 잡고 폭은 쥐지 않는다. 메인 카드 테이블이 화면 좌우 끝과
           아래 끝까지 이어져야 해서, 가운데 폭은 각 페이지가 .page-shell 로 정한다.
 
-          상단에 머리말 블록을 따로 두지 않는다. 배경(초록)이 화면 전체를 덮고 그 위에
+          상단에 머리말 블록을 따로 두지 않는다. 배경(크림)이 화면 전체를 덮고 그 위에
           로고와 관리자 링크만 모서리에 얹힌다 — 띠·테두리·바탕이 없으므로 카드 테이블이
           위쪽까지 그대로 이어져 보인다.
 
@@ -39,7 +39,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
           <Link
             href="/admin"
-            className="absolute top-7 right-4 z-40 text-xs text-[var(--text-muted)] transition hover:text-[var(--px-cream)] sm:right-6"
+            className="absolute top-7 right-4 z-40 text-xs text-[var(--text-muted)] transition hover:text-[var(--px-on-bg-accent)] sm:right-6"
           >
             관리자
           </Link>
