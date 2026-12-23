@@ -39,19 +39,14 @@ export function TableHelp() {
        * 오른쪽 끝은 관리자 링크(layout.tsx)가 쓰고 있어 그 왼쪽에 선다.
        * 글자 수가 고정이라 간격을 숫자로 잡아도 흔들리지 않는다.
        */
-      className="fixed top-6 right-16 z-50 sm:right-[4.75rem]"
+      className="fixed top-[1.625rem] right-16 z-50 sm:right-[5.25rem]"
     >
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
         aria-label={open ? '도움말 닫기' : '도움말 보기'}
-        className="flex size-6 items-center justify-center rounded-full border text-[11px] leading-none font-bold transition hover:brightness-125"
-        style={{
-          borderColor: open ? 'var(--px-on-bg-accent)' : 'var(--px-on-bg)',
-          color: open ? 'var(--px-on-bg-accent)' : 'var(--text-muted)',
-          background: open ? 'rgb(255 255 255 / 0.4)' : 'transparent',
-        }}
+        className="btn-secondary relative flex size-6 min-h-0 items-center justify-center rounded-full px-0 text-meta leading-none font-bold after:absolute after:-inset-2.5"
       >
         ?
       </button>
@@ -60,12 +55,11 @@ export function TableHelp() {
         <div
           role="dialog"
           aria-label="카드 테이블 도움말"
-          className="surface absolute right-0 mt-2 w-60 rounded-xl border p-3 shadow-xl"
-          style={{ borderColor: 'var(--border)', background: 'var(--surface)' }}
+          className="card absolute right-0 mt-2 w-[min(18rem,calc(100vw-5rem))] p-5 shadow-md shadow-ink/10 sm:p-5"
         >
-          <ul className="space-y-2 text-[11px] leading-relaxed">
-            <li>카드를 누르면 뒤집히고, 끌어다 놓으면 궁합 칸에 들어갑니다.</li>
-            <li>카드 두 장을 위 칸에 올리면 「궁합보기」가 켜집니다.</li>
+          <ul className="space-y-2 text-help">
+            <li>카드를 끌어다 놓거나, 눌러서 뒤집은 뒤 「궁합에 올리기」를 누르면 궁합 칸에 들어갑니다.</li>
+            <li>카드 두 장을 위 칸에 올리면 <span className="whitespace-nowrap">「궁합보기」가</span> 켜집니다.</li>
             <li>
               카드는 이 브라우저에만 저장됩니다
               {PROFILE_TTL_DAYS !== null && ` · ${PROFILE_TTL_DAYS}일 동안 쓰지 않으면 지워져요`}

@@ -52,6 +52,8 @@ export function CardTable() {
   const [profiles, setProfiles] = useState<PublicProfile[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  /** 저장·삭제가 끝났음을 알리는 말. 잠시 뒤 사라진다 */
+  const [saved, setSaved] = useState('');
 
   const [flippedId, setFlippedId] = useState<string | null>(null);
   const [slots, setSlots] = useState<(PublicProfile | null)[]>([null, null]);
@@ -120,6 +122,12 @@ export function CardTable() {
     reload();
   }, [reload]);
 
+  useEffect(() => {
+    if (!saved) return;
+    const timer = setTimeout(() => setSaved(''), 5000);
+    return () => clearTimeout(timer);
+  }, [saved]);
+
   // ── 드래그 ──
   /** 포인터가 어느 슬롯 위에 있는지. 없으면 null. */
   const slotAt = useCallback((x: number, y: number): number | null => {
@@ -176,9 +184,21 @@ export function CardTable() {
     setDrag({ profile, x: event.clientX, y: event.clientY });
   }
 
+  /** 끌지 않고 올린다. 빈칸이 있으면 앞에서부터 채우고, 이미 올라가 있으면 뺀다. */
+  function togglePlaced(profile: PublicProfile) {
+    setSlots((prev) => {
+      if (prev.some((p) => p?.id === profile.id)) {
+        return prev.map((p) => (p?.id === profile.id ? null : p));
+      }
+      const empty = prev.indexOf(null);
+      return empty < 0 ? prev : prev.map((p, i) => (i === empty ? profile : p));
+    });
+  }
+
   // ── 카드 관리 ──
   async function saveNew(input: SajuInput, memo?: string) {
-    createProfile(input, memo);
+    const created = createProfile(input, memo);
+    setSaved(`「${created.label}」 카드를 저장했습니다.`);
     setEdit({ mode: 'none' });
     reload();
   }
@@ -187,6 +207,7 @@ export function CardTable() {
     const updated = toPublic(updateProfile(state.profile.id, input, memo));
     // 궁합 칸에 올라가 있던 카드도 고친 내용으로 바꾼다.
     setSlots((prev) => prev.map((p) => (p?.id === updated.id ? updated : p)));
+    setSaved(`「${updated.label}」 카드를 수정했습니다.`);
     setEdit({ mode: 'none' });
     reload();
   }
@@ -195,6 +216,7 @@ export function CardTable() {
     deleteProfile(state.profile.id);
     deleteReading(state.profile.id);
     setSlots((prev) => prev.map((p) => (p?.id === state.profile.id ? null : p)));
+    setSaved(`「${state.profile.label}」 카드를 삭제했습니다.`);
     setEdit({ mode: 'none' });
     reload();
   }
@@ -212,7 +234,7 @@ export function CardTable() {
 
   if (edit.mode === 'new' || edit.mode === 'edit') {
     return (
-      <div className="page-top page-shell space-y-4 pb-12">
+      <div className="page-top page-shell page-shell-form pb-16">
         <ProfileEditor
           editing={edit.mode === 'edit' ? edit.profile : undefined}
           onSave={
@@ -240,6 +262,16 @@ export function CardTable() {
             넓은 화면에서는 바깥 틀이 위를 비우지 않으므로(layout.tsx) 칸이 천장에 붙는다.
             그래서 여기서 숨 쉴 자리를 둔다. 좁은 화면은 바깥 틀이 이미 비워 두었다.
           */}
+          {/* 카드 배치를 밀어내지 않게 위에 띄운다 */}
+          {saved && (
+            <p
+              role="status"
+              className="notice notice-success absolute top-0 left-1/2 z-40 w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 px-4 py-2 text-label sm:top-4 sm:max-w-md"
+            >
+              {saved}
+            </p>
+          )}
+
           <section className="pt-2 sm:pt-10">
             <DropSlots
               slots={slots}
@@ -249,7 +281,7 @@ export function CardTable() {
               landing={landing}
             />
 
-            <div className="mt-5 flex flex-col items-center gap-2">
+            <div className="mt-6 flex flex-col items-center gap-2">
               {/* 글씨까지 든 픽셀 이미지 버튼. 상태별 그림은 globals.css 의 .px-btn-compat */}
               <button
                 type="button"
@@ -264,7 +296,7 @@ export function CardTable() {
                 두 장을 올린 뒤의 이름 표시는 방금 한 일의 결과라 그대로 둔다.
               */}
               {bothPlaced && (
-                <p className="text-xs text-[var(--text-muted)]">
+                <p className="text-help text-muted">
                   {slots[0]!.label} ↔ {slots[1]!.label}
                 </p>
               )}
@@ -273,8 +305,8 @@ export function CardTable() {
 
           {error && (
             <div
-              className="surface mt-4 rounded-lg border p-3 text-sm"
-              style={{ borderColor: 'var(--accent)', color: 'var(--accent)', background: 'var(--surface)' }}
+              role="alert"
+              className="notice notice-error mx-auto mt-4 max-w-form text-label"
             >
               {error}
             </div>
@@ -301,7 +333,7 @@ export function CardTable() {
           }}
         >
           {loading ? (
-            <p className="w-full py-16 text-center text-sm text-[var(--text-muted)]">
+            <p className="w-full py-16 text-center text-body text-muted">
               카드를 불러오는 중…
             </p>
           ) : (
@@ -313,6 +345,7 @@ export function CardTable() {
               onAdd={() => setEdit({ mode: 'new' })}
               onViewSaju={(id) => router.push(`/saju/${id}`)}
               onEdit={(profile) => openEditor(profile.id)}
+              onTogglePlaced={togglePlaced}
               onDragStart={startDrag}
               onMetrics={setMetrics}
             />

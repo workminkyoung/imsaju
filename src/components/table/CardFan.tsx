@@ -21,6 +21,8 @@ interface Props {
   onAdd: () => void;
   onViewSaju: (id: string) => void;
   onEdit: (profile: PublicProfile) => void;
+  /** 끌지 않고 궁합 칸에 올리거나 내린다 */
+  onTogglePlaced: (profile: PublicProfile) => void;
   /** 드래그 시작 — 포인터 이벤트를 그대로 넘겨 받는다 */
   onDragStart: (profile: PublicProfile, event: React.PointerEvent) => void;
   /** 계산 결과를 바깥(튜너)에 알려 준다 */
@@ -46,6 +48,7 @@ export function CardFan({
   onAdd,
   onViewSaju,
   onEdit,
+  onTogglePlaced,
   onDragStart,
   onMetrics,
 }: Props) {
@@ -62,6 +65,7 @@ export function CardFan({
     areaGapTop,
     areaPadBottom,
     slotScale,
+    flipLift,
   } = useFanConfig();
 
   // 가로세로를 따로 두지 않는다. 배율 하나에서 비율대로 뽑는다.
@@ -202,6 +206,25 @@ export function CardFan({
     el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2;
   }, [shownWidth, profiles.length]);
 
+  /**
+   * 뒤집은 카드의 자리. 뒷면에는 누를 버튼이 있으므로 기울기를 풀고, 부채꼴이 줄어든 화면에서는
+   * 그만큼 다시 키운다. 영역 밖은 잘리므로 들어가는 만큼만 키우고 안쪽으로 당긴다.
+   */
+  function flippedTransform(angle: number): string {
+    const rad = (angle * Math.PI) / 180;
+    const arm = radius - cardH / 2;
+    // 부채꼴 아래 가운데를 원점으로 한 카드 중심
+    const x = arm * Math.sin(rad);
+    const y = drop + cardH - radius + arm * Math.cos(rad);
+
+    const k = Math.max(1, Math.min(1 / scale, (height - 16) / cardH));
+    const maxX = Math.max(0, Math.max(box.width / scale, fanWidth) / 2 - (cardW * k) / 2 - 8);
+    const half = (cardH * k) / 2 + 8;
+    const toX = Math.min(maxX, Math.max(-maxX, x));
+    const toY = Math.max(half, Math.min(height - half, y + flipLift));
+    return `rotate(${-angle}deg) translate(${toX - x}px, ${y - toY}px) scale(${k})`;
+  }
+
   // 튜너가 지금 그려진 수치를 그대로 볼 수 있게 올려 보낸다.
   useEffect(() => {
     onMetrics?.({
@@ -262,11 +285,14 @@ export function CardFan({
                 <TableCard
                   kind="profile"
                   profile={slot.profile}
-                  flipped={flippedId === slot.profile.id}
-                  dimmed={placed}
+                  flipped={flipped}
+                  flippedTransform={flippedTransform(angle)}
+                  placed={placed}
+                  slotsFull={placedIds.length >= 2}
                   onFlip={() => onFlip(slot.profile.id)}
                   onViewSaju={() => onViewSaju(slot.profile.id)}
                   onEdit={() => onEdit(slot.profile)}
+                  onTogglePlaced={() => onTogglePlaced(slot.profile)}
                   onDragStart={(e) => onDragStart(slot.profile, e)}
                 />
               )}

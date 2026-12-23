@@ -40,14 +40,13 @@ export function DropSlots({ slots, hovered, onClear, slotRefs, landing }: Props)
   const { w: cardW, h: cardH } = cardSize(slotScale);
 
   return (
-    <div className="flex items-start justify-center gap-5">
+    <div className="flex items-start justify-center gap-4">
       {slots.map((profile, index) => {
         const active = hovered === index;
         return (
           <div key={index} className="flex flex-col items-center gap-2">
             <span
-              className="text-xs font-semibold tracking-[0.2em]"
-              style={{ color: active ? 'var(--px-on-bg-accent)' : 'var(--px-on-bg)' }}
+              className={`text-label tracking-[0.2em] ${active ? 'text-danger' : 'text-brand'}`}
             >
               {LABELS[index]}
             </span>
@@ -59,8 +58,9 @@ export function DropSlots({ slots, hovered, onClear, slotRefs, landing }: Props)
               }}
               className="pixelated flex items-center justify-center transition"
               style={{
-                width: cardW,
-                height: cardH,
+                // 두 칸과 여백이 들어가지 않는 좁은 화면에서만 비율대로 줄인다
+                width: `min(${cardW}px, calc((100vw - 2.5rem) / 2))`,
+                aspectRatio: `${cardW} / ${cardH}`,
                 background: 'url(/cards/cardPlace.png) center / 100% 100% no-repeat',
                 color: 'var(--px-cream-ink)',
                 transform: active ? 'scale(1.04)' : undefined,
@@ -74,7 +74,7 @@ export function DropSlots({ slots, hovered, onClear, slotRefs, landing }: Props)
                   onClear={() => onClear(index)}
                 />
               ) : (
-                <span className="text-[11px] opacity-80">여기로 끌어오기</span>
+                <span className="text-meta opacity-80">여기로 끌어오기</span>
               )}
             </div>
           </div>
@@ -102,6 +102,7 @@ function PlacedCard({
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el || !landing) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const rect = el.getBoundingClientRect();
     const dx = landing.x - (rect.left + rect.width / 2);
     const dy = landing.y - (rect.top + rect.height / 2);
@@ -125,7 +126,7 @@ function PlacedCard({
       <button
         type="button"
         onClick={onClear}
-        className="absolute top-1.5 right-1.5 flex size-6 items-center justify-center rounded-full border text-xs font-bold leading-none transition hover:brightness-125"
+        className="absolute top-1.5 right-1.5 flex after:absolute after:-inset-2.5 size-6 items-center justify-center rounded-full border text-label leading-none transition hover:brightness-125"
         style={{
           background: 'var(--px-deep)',
           borderColor: 'var(--px-cream)',

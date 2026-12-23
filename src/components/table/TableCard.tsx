@@ -6,7 +6,7 @@ import { cardSize, useFanConfig } from './fanConfig';
 import { ELEMENTS, type Element } from '@/lib/saju/constants';
 
 /**
- * 앞면 위 오행 색. 배경이 짙은 적갈색이라 UI 공통색(ELEMENT_COLOR)은 묻힌다.
+ * 앞면 위 오행 색. 배경이 짙은 적갈색이라 읽기 화면용 색(elementColor.ts)은 묻힌다.
  * 디자인 시스템의 밝은 오행색(--px-*)을 쓴다.
  */
 const FACE_ELEMENT_COLOR: Record<Element, string> = {
@@ -22,11 +22,17 @@ type Props =
       kind: 'profile';
       profile: PublicProfile;
       flipped: boolean;
-      /** 상단 슬롯에 올라가 있으면 흐리게 */
-      dimmed: boolean;
+      /** 뒤집었을 때 카드를 세워 보여 줄 자리. 부채꼴 모양을 아는 CardFan 이 정한다 */
+      flippedTransform: string;
+      /** 궁합 칸에 올라가 있으면 흐리게 */
+      placed: boolean;
+      /** 궁합 칸이 둘 다 찼는지 */
+      slotsFull: boolean;
       onFlip: () => void;
       onViewSaju: () => void;
       onEdit: () => void;
+      /** 끌지 않고 궁합 칸에 올리거나 내린다. 키보드와 스크린리더는 끌기를 할 수 없다 */
+      onTogglePlaced: () => void;
       onDragStart: (event: React.PointerEvent) => void;
     };
 
@@ -34,9 +40,9 @@ type Props =
 const DRAG_THRESHOLD = 6;
 
 export function TableCard(props: Props) {
-  // 카드 크기와 뒤집힘 높이는 설정에서 온다. 튜너로 돌리면 여기부터 바뀐다.
+  // 카드 크기는 설정에서 온다. 튜너로 돌리면 여기부터 바뀐다.
   // 부채꼴의 '생성된 카드'이므로 칸(slotScale)이 아니라 cardScale 을 쓴다.
-  const { cardScale, flipLift } = useFanConfig();
+  const { cardScale } = useFanConfig();
   const { w: cardW, h: cardH } = cardSize(cardScale);
 
   if (props.kind === 'add') {
@@ -44,7 +50,7 @@ export function TableCard(props: Props) {
       <button
         type="button"
         onClick={props.onAdd}
-        className="flex flex-col items-center justify-center rounded-xl border-2 border-dashed transition hover:-translate-y-2"
+        className="flex flex-col items-center justify-center table-card-focus rounded-xl border-2 border-dashed transition hover:-translate-y-2"
         style={{
           width: cardW,
           height: cardH,
@@ -56,12 +62,14 @@ export function TableCard(props: Props) {
         aria-label="카드 추가"
       >
         <span className="text-2xl leading-none">+</span>
-        <span className="mt-1.5 text-[11px]">카드 추가</span>
+        <span className="mt-1.5 text-meta">카드 추가</span>
       </button>
     );
   }
 
-  const { profile, flipped, dimmed, onFlip, onViewSaju, onEdit, onDragStart } = props;
+  const {
+    profile, flipped, flippedTransform, placed, slotsFull, onFlip, onViewSaju, onEdit, onTogglePlaced, onDragStart,
+  } = props;
   const down = useRef<{ x: number; y: number } | null>(null);
   const dragged = useRef(false);
 
@@ -88,13 +96,13 @@ export function TableCard(props: Props) {
 
   return (
     <div
-      className="relative select-none transition-[transform,opacity] duration-300"
+      className="table-card-focus relative rounded-xl select-none transition-[transform,opacity] duration-300"
       style={{
         width: cardW,
         height: cardH,
         perspective: 800,
-        opacity: dimmed ? 0.35 : 1,
-        transform: flipped ? `translateY(-${flipLift}px)` : undefined,
+        opacity: placed && !flipped ? 0.35 : 1,
+        transform: flipped ? flippedTransform : undefined,
         cursor: 'grab',
         touchAction: 'none',
       }}
@@ -107,6 +115,8 @@ export function TableCard(props: Props) {
       aria-pressed={flipped}
       aria-label={`${profile.label} 카드`}
       onKeyDown={(e) => {
+        // 뒷면 버튼에서 올라온 키는 그 버튼의 것이다.
+        if (e.target !== e.currentTarget) return;
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
           onFlip();
@@ -130,42 +140,59 @@ export function TableCard(props: Props) {
 
         {/* 뒷면 — 개인정보 없이 행동만. 앞면 그림처럼 짙은 적갈색 바탕에 크림 테두리 + 안쪽 선 */}
         <div
-          className="table-card-face absolute inset-0 flex flex-col items-center justify-center gap-2 rounded-xl border-2 p-2.5"
+          // 앞면이 보이는 동안에는 뒤에 숨은 버튼에 초점이 가지 않게 한다.
+          inert={!flipped}
+          className="table-card-face absolute inset-0 flex flex-col items-center justify-center gap-1 rounded-xl border-2 p-2.5"
           style={{
             backfaceVisibility: 'hidden',
             transform: 'rotateY(180deg)',
             borderColor: 'var(--px-cream)',
             background: 'var(--px-deep)',
-            boxShadow: '0 2px 10px rgb(0 0 0 / 0.18), inset 0 0 0 4px var(--px-deep), inset 0 0 0 6px var(--px-line)',
+            boxShadow: '0 2px 10px var(--px-shadow), inset 0 0 0 4px var(--px-deep), inset 0 0 0 6px var(--px-line)',
           }}
         >
           <img
             src="/season/sheepRed.png"
             alt=""
             draggable={false}
-            className="pixelated mb-2"
+            className="pixelated mb-1"
             style={{ width: 90, height: 72 }}
           />
           <button
             type="button"
             onClick={(e) => { e.stopPropagation(); onViewSaju(); }}
             onPointerDown={(e) => e.stopPropagation()}
-            className="px-btn w-full px-2 py-2 text-xs"
+            className="px-btn min-h-11 max-h-14 w-full flex-1 px-2 text-label"
           >
             사주보기
           </button>
-          <button
-            type="button"
-            onClick={(e) => { e.stopPropagation(); onEdit(); }}
-            onPointerDown={(e) => e.stopPropagation()}
-            className="text-[11px] underline-offset-2 transition hover:underline"
-            style={{ color: 'var(--px-cream-ink)' }}
-          >
-            수정
-          </button>
+          <BackButton onClick={onTogglePlaced} disabled={slotsFull && !placed}>
+            {placed ? '궁합에서 빼기' : slotsFull ? '궁합 칸이 찼어요' : '궁합에 올리기'}
+          </BackButton>
+          <BackButton onClick={onEdit}>수정</BackButton>
         </div>
       </div>
     </div>
+  );
+}
+
+/** 뒷면의 글자 버튼. 카드 자체의 누르기·끌기와 겹치지 않게 이벤트를 여기서 끊는다. */
+function BackButton({ onClick, disabled, children }: {
+  onClick: () => void;
+  disabled?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      onClick={(e) => { e.stopPropagation(); onClick(); }}
+      onPointerDown={(e) => e.stopPropagation()}
+      className="max-h-14 min-h-10 w-full flex-1 cursor-pointer text-label underline-offset-2 transition hover:underline focus-visible:outline-(--px-cream) disabled:cursor-not-allowed disabled:no-underline disabled:opacity-60"
+      style={{ color: 'var(--px-cream-ink)' }}
+    >
+      {children}
+    </button>
   );
 }
 
@@ -183,9 +210,9 @@ export function CardFront({ profile }: { profile: PublicProfile }) {
       className="relative size-full select-none"
       style={{
         containerType: 'inline-size',
-        background: 'var(--card-face) url(/cards/cardBase.png) center / 100% 100% no-repeat',
+        background: 'url(/cards/cardBase.png) center / 100% 100% no-repeat',
         imageRendering: 'pixelated',
-        color: 'var(--card-ink)',
+        color: 'var(--px-cream-ink)',
       }}
     >
       {/* 이름 — 위쪽 ✦ 사이 */}
@@ -214,7 +241,7 @@ export function CardFront({ profile }: { profile: PublicProfile }) {
           {/* 띠·일주 — ─✦ 사이 */}
           <span
             className="absolute truncate text-center leading-none"
-            style={{ left: '23%', right: '23%', top: '36.8%', fontSize: '3.8cqw', letterSpacing: '-0.02em' }}
+            style={{ left: '23%', right: '23%', top: '36.4%', fontSize: '4.6cqw', letterSpacing: '-0.02em' }}
           >
             {face.identity}
           </span>
@@ -229,7 +256,7 @@ export function CardFront({ profile }: { profile: PublicProfile }) {
                 width: '11%',
                 top: '58.4%',
                 height: '1.3%',
-                background: 'rgb(0 0 0 / 0.4)',
+                background: 'var(--px-track)',
               }}
               title={`${e} ${face.elements[e]}%`}
             >
@@ -268,7 +295,7 @@ export function CardFront({ profile }: { profile: PublicProfile }) {
           {/* 한 줄 소개 */}
           <span
             className="absolute truncate text-center leading-none"
-            style={{ left: '16%', right: '16%', top: '86.4%', fontSize: '4cqw' }}
+            style={{ left: '16%', right: '16%', top: '86.2%', fontSize: '4.3cqw' }}
           >
             ✦ {face.tagline} ✦
           </span>
