@@ -1,6 +1,8 @@
 'use client';
 
 import type { Element } from '@/lib/saju/constants';
+import { ELEMENT_COLOR } from './elementColor';
+import { Disclosure } from './Disclosure';
 import { IconPillars } from './icons';
 import type { Pillar, SajuChart } from '@/lib/saju/types';
 
@@ -17,91 +19,171 @@ export type ManseChart = Pick<
   sajuYear?: number;
 };
 
-const ELEMENT_VAR: Record<Element, string> = {
-  목: 'var(--wood)',
-  화: 'var(--fire)',
-  토: 'var(--earth)',
-  금: 'var(--metal)',
-  수: 'var(--water)',
-};
-
 /** 원국은 시주부터 연주 순으로, 오른쪽이 과거가 되게 배열하는 것이 관례다. */
-function Cell({ label, pillar }: { label: string; pillar: Pillar | null }) {
-  if (!pillar) {
-    return (
-      <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed p-3"
-        style={{ borderColor: 'var(--border)' }}>
-        <span className="text-xs text-[var(--text-muted)]">{label}</span>
-        <span className="py-6 text-xs text-[var(--text-muted)]">시각 모름</span>
-      </div>
-    );
-  }
+const COLUMNS = [
+  ['시주', 'hour'],
+  ['일주', 'day'],
+  ['월주', 'month'],
+  ['연주', 'year'],
+] as const;
 
+/** 기둥 하나의 천간이나 지지. 한자가 주인공이고 독음과 십신은 그 아래 작게 둔다. */
+function Glyph({ char, ko, yinYang, element, tenGod }: {
+  char: string;
+  ko: string;
+  yinYang: string;
+  element: Element;
+  tenGod: string;
+}) {
   return (
-    <div className="rounded-lg border p-3 text-center" style={{ borderColor: 'var(--border)' }}>
-      <div className="text-xs text-[var(--text-muted)]">{label}</div>
-
-      <div className="mt-1.5 text-[10px] text-[var(--text-muted)]">{pillar.tenGodOfStem}</div>
-      <div className="ganji text-3xl leading-tight" style={{ color: ELEMENT_VAR[pillar.stemElement] }}>
-        {pillar.stem}
-      </div>
-      <div className="text-[11px] text-[var(--text-muted)]">
-        {pillar.stemKo} · {pillar.stemYinYang}{pillar.stemElement}
-      </div>
-
-      <div className="ganji mt-2.5 text-3xl leading-tight" style={{ color: ELEMENT_VAR[pillar.branchElement] }}>
-        {pillar.branch}
-      </div>
-      <div className="text-[11px] text-[var(--text-muted)]">
-        {pillar.branchKo} · {pillar.branchYinYang}{pillar.branchElement}
-      </div>
-      <div className="mt-0.5 text-[10px] text-[var(--text-muted)]">{pillar.tenGodOfBranch}</div>
-
-      <div className="mt-2.5 border-t pt-2 text-[10px] leading-relaxed text-[var(--text-muted)]"
-        style={{ borderColor: 'var(--border)' }}>
-        <div className="ganji">
-          {pillar.hiddenStems.map((h) => h.stem).join(' ')}
-        </div>
-        <div className="mt-1">{pillar.twelveStage}</div>
-        <div>{pillar.nayin}</div>
-      </div>
+    <div>
+      <div className="ganji text-hanja" style={{ color: ELEMENT_COLOR[element] }}>{char}</div>
+      <div className="mt-1 text-label">{ko}</div>
+      <div className="text-meta text-muted">{yinYang}{element}</div>
+      <div className="text-meta text-muted">{tenGod}</div>
     </div>
   );
 }
 
-export function ManseTable({ chart }: { chart: ManseChart }) {
-  const { pillars } = chart;
+/** 여덟 글자. 칸마다 상자를 두르지 않고 버건디 면 하나에 네 기둥을 세운다. */
+function Pillars({ pillars }: { pillars: ManseChart['pillars'] }) {
+  return (
+    <div className="on-brand grid grid-cols-4 rounded-card px-2 py-6 text-center sm:px-6 sm:py-8">
+      {COLUMNS.map(([label, key]) => {
+        const pillar = pillars[key];
+        return (
+          <div key={key} className="flex flex-col">
+            <div className="text-meta text-muted">{label}</div>
+            {pillar ? (
+              <div className="mt-4 space-y-6">
+                <Glyph
+                  char={pillar.stem}
+                  ko={pillar.stemKo}
+                  yinYang={pillar.stemYinYang}
+                  element={pillar.stemElement}
+                  tenGod={pillar.tenGodOfStem}
+                />
+                <Glyph
+                  char={pillar.branch}
+                  ko={pillar.branchKo}
+                  yinYang={pillar.branchYinYang}
+                  element={pillar.branchElement}
+                  tenGod={pillar.tenGodOfBranch}
+                />
+              </div>
+            ) : (
+              <div className="flex flex-1 items-center justify-center text-help text-muted">
+                시간
+                <br />
+                모름
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/** 지지 속에 숨은 천간과 십이운성·납음. 처음 보는 사람에게는 필요 없어 접어 둔다. */
+function PillarExtras({ pillars }: { pillars: ManseChart['pillars'] }) {
+  const rows: [string, (pillar: Pillar) => React.ReactNode][] = [
+    ['지장간', (p) => <span className="ganji">{p.hiddenStems.map((h) => h.stem).join(' ')}</span>],
+    ['12운성', (p) => p.twelveStage],
+    ['납음', (p) => p.nayin],
+  ];
 
   return (
-    <section className="card">
+    <table className="w-full table-fixed text-center text-help">
+      <thead className="text-meta text-muted">
+        <tr>
+          <th className="w-13 pb-2"><span className="sr-only">항목</span></th>
+          {COLUMNS.map(([label]) => <th key={label} scope="col" className="pb-2 font-normal">{label}</th>)}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map(([label, render]) => (
+          <tr key={label} className="border-t border-line">
+            <th scope="row" className="py-3 text-left text-meta font-normal text-muted">{label}</th>
+            {COLUMNS.map(([, key]) => {
+              const pillar = pillars[key];
+              return <td key={key} className="px-1 py-3">{pillar ? render(pillar) : '모름'}</td>;
+            })}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+function DayMaster({ chart }: { chart: ManseChart }) {
+  return (
+    <span>
+      일간{' '}
+      <strong className="ganji" style={{ color: ELEMENT_COLOR[chart.dayMaster.element as Element] }}>
+        {chart.dayMaster.stem}
+      </strong>{' '}
+      {chart.dayMaster.yinYang}{chart.dayMaster.element}
+    </span>
+  );
+}
+
+function Voids({ chart }: { chart: ManseChart }) {
+  return <span>공망 <span className="ganji">{chart.voidBranches.join('')}</span></span>;
+}
+
+function Body({ chart }: { chart: ManseChart }) {
+  return (
+    <>
+      <Pillars pillars={chart.pillars} />
+      <Disclosure
+        className="mt-2"
+        summary={<span className="text-help text-muted">지장간 · 12운성 · 납음</span>}
+      >
+        <PillarExtras pillars={chart.pillars} />
+      </Disclosure>
+    </>
+  );
+}
+
+/** 사주 화면의 원국. 이 화면의 바탕이 되는 값이라 늘 펼쳐 둔다. */
+export function ManseTable({ chart }: { chart: ManseChart }) {
+  return (
+    <section>
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="flex items-center gap-2 text-base font-semibold">
-          <IconPillars style={{ color: 'var(--accent)' }} />
+        <h2 className="flex items-center gap-2 text-title">
+          <IconPillars className="size-[18px] shrink-0 text-brand" />
           원국
         </h2>
-        <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[var(--text-muted)]">
-          <span>
-            일간{' '}
-            <strong className="ganji" style={{ color: ELEMENT_VAR[chart.dayMaster.element as Element] }}>
-              {chart.dayMaster.stem}
-            </strong>{' '}
-            {chart.dayMaster.yinYang}{chart.dayMaster.element}
-          </span>
+        <div className="flex flex-wrap gap-x-4 gap-y-1 text-help text-muted">
+          <DayMaster chart={chart} />
           <span>{chart.sajuYear ? `${chart.sajuYear}년 ` : ''}{chart.zodiac}띠</span>
-          <span>공망 <span className="ganji">{chart.voidBranches.join('')}</span></span>
+          <Voids chart={chart} />
         </div>
       </div>
-
-      <div className="grid grid-cols-4 gap-2 sm:gap-3">
-        <Cell label="시주" pillar={pillars.hour} />
-        <Cell label="일주" pillar={pillars.day} />
-        <Cell label="월주" pillar={pillars.month} />
-        <Cell label="연주" pillar={pillars.year} />
-      </div>
-
-      <p className="mt-3 text-[11px] text-[var(--text-muted)]">
-        각 칸은 위부터 천간 십신 · 천간 · 지지 · 지지 십신 · 지장간 · 12운성 · 납음 순입니다.
-      </p>
+      <Body chart={chart} />
     </section>
+  );
+}
+
+/** 궁합 화면의 원국. 두 사람을 견줄 때 필요한 만큼만 보이고 나머지는 펼쳐서 본다. */
+export function ManseDisclosure({ chart, name }: { chart: ManseChart; name: string }) {
+  return (
+    <Disclosure
+      className="border-b border-line"
+      openLabel="원국 보기"
+      summary={
+        <>
+          <span className="block text-title">{name}</span>
+          <span className="mt-1 flex flex-wrap gap-x-4 text-help text-muted">
+            <DayMaster chart={chart} />
+            <span>{chart.zodiac}띠</span>
+          </span>
+        </>
+      }
+    >
+      <p className="mb-3 text-help text-muted"><Voids chart={chart} /></p>
+      <Body chart={chart} />
+    </Disclosure>
   );
 }

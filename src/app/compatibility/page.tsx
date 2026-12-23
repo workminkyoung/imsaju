@@ -3,12 +3,18 @@
 import { Suspense, useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { CompatibilityResult } from '@/components/CompatibilityResult';
-import { ManseTable } from '@/components/ManseTable';
+import { CompatibilityHero } from '@/components/CompatibilityHero';
+import { CompatibilityDetails, CompatibilityRules } from '@/components/CompatibilityResult';
+import { ManseDisclosure } from '@/components/ManseTable';
 import { ReadingPanel } from '@/components/ReadingPanel';
-import { RelationshipPicker } from '@/components/RelationshipPicker';
+import { distinctNames } from '@/lib/compatibilityView';
 import { getProfile, touchProfile, type StoredProfile } from '@/lib/profiles';
-import { DEFAULT_RELATIONSHIP, type RelationshipId } from '@/lib/relationship';
+import {
+  DEFAULT_RELATIONSHIP,
+  describeRelationship,
+  findRelationship,
+  type RelationshipId,
+} from '@/lib/relationship';
 import type { PublicChart } from '@/lib/compatibilityRequest';
 import type { CompatibilityResult as Result } from '@/lib/saju/compatibility';
 
@@ -41,6 +47,8 @@ function CompatibilityInner() {
 
   useEffect(() => {
     if (!aId || !bId) return;
+    // 다른 두 사람으로 바뀌었으면 앞사람들의 결과를 남기지 않는다.
+    setResult(null);
     const a = getProfile(aId);
     const b = getProfile(bId);
     if (!a || !b) {
@@ -55,7 +63,7 @@ function CompatibilityInner() {
   }, [aId, bId]);
 
   /** 서버로 보내는 두 사람. 풀이 요청에도 같은 것을 쓴다. */
-  const people = cards && {
+  const requestPeople = cards && {
     a: { label: cards.a.label, input: cards.a.input },
     b: { label: cards.b.label, input: cards.b.input },
   };
@@ -77,14 +85,13 @@ function CompatibilityInner() {
         });
         const data = (await response.json()) as ApiResponse;
         if (!response.ok || !data.compatibility) {
+          // 이미 나온 결과는 그대로 둔다. 관계를 바꿔도 수치는 같고, 지우면 만들어 둔 풀이까지 사라진다.
           setError(data.error ?? '궁합을 계산하지 못했습니다.');
-          setResult(null);
           return;
         }
         setResult(data);
       } catch {
-        setError('서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.');
-        setResult(null);
+        setError('서버에 연결하지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.');
       } finally {
         setLoading(false);
       }
@@ -99,73 +106,91 @@ function CompatibilityInner() {
 
   if (!aId || !bId) {
     return (
-      <main className="page-top page-shell space-y-4 pb-12">
+      <main className="page-top page-shell space-y-6 pb-16">
         <BackLink />
-        <div className="card text-sm">
+        <div className="max-w-reading text-body">
           볼 카드가 정해지지 않았습니다. 카드 테이블에서 두 장을 위 칸에 올려 주세요.
         </div>
       </main>
     );
   }
 
+  // 계산을 기다리는 동안에도 카드에 적힌 이름을 보여 준다.
+  const aName = result?.names.a ?? (cards?.a.label || 'A');
+  const bName = result?.names.b ?? (cards?.b.label || 'B');
+
+  const people = distinctNames(aName, bName);
+
   return (
-    <main className="page-top page-shell space-y-4 pb-12">
+    <main className="page-top page-shell space-y-6 pb-16">
       <BackLink />
 
-      <RelationshipPicker
-        aName={result?.names.a ?? 'A'}
-        bName={result?.names.b ?? 'B'}
-        value={relationship}
-        onChange={(id) => {
-          setRelationship(id);
-          // 수치는 그대로지만 풀이 관점이 달라지므로 다시 받아 둔다.
-          void calculate(id);
-        }}
-      />
-
-      {loading && !result && (
-        <p className="py-10 text-center text-sm text-[var(--text-muted)]">궁합을 계산하는 중…</p>
+      {/* 카드를 찾지 못했으면 이름도 점수도 없으므로 안내만 보여 준다 */}
+      {cards && (
+        <CompatibilityHero
+          aName={aName}
+          bName={bName}
+          relationship={relationship}
+          onRelationshipChange={(id) => {
+            setRelationship(id);
+            // 수치는 그대로지만 풀이 관점이 달라지므로 다시 받아 둔다.
+            void calculate(id);
+          }}
+          result={result?.compatibility ?? null}
+          loading={loading}
+        />
       )}
 
       {error && (
-        <div className="card text-sm" style={{ borderColor: 'var(--accent)', color: 'var(--accent)' }}>
+        <div role="alert" className="notice notice-error text-body">
           {error}
+          {cards && (
+            <button
+              type="button"
+              onClick={() => void calculate(relationship)}
+              disabled={loading}
+              className="btn-secondary mt-3 block text-label"
+            >
+              다시 계산
+            </button>
+          )}
         </div>
       )}
 
       {result && (
-        <div className="space-y-4">
-          <CompatibilityResult
-            result={result.compatibility}
-            aName={result.names.a}
-            bName={result.names.b}
-            strengthA={result.chartA.analysis.strength.verdict}
-            strengthB={result.chartB.analysis.strength.verdict}
-          />
-
-          <div className="grid gap-4 lg:grid-cols-2">
-            <div>
-              <h3 className="mb-2 text-sm font-medium text-[var(--text-muted)]">
-                {result.names.a} 원국
-              </h3>
-              <ManseTable chart={result.chartA} />
-            </div>
-            <div>
-              <h3 className="mb-2 text-sm font-medium text-[var(--text-muted)]">
-                {result.names.b} 원국
-              </h3>
-              <ManseTable chart={result.chartB} />
-            </div>
-          </div>
-
+        <>
+          {/* 결론(점수·풀이)을 먼저, 근거(분석·원국·배점)를 뒤에 둔다 */}
           <ReadingPanel
             endpoint="/api/compatibility/reading"
-            body={{ ...people, relationship }}
+            body={{ ...requestPeople, relationship }}
             title="궁합 풀이"
-            description="위 궁합 계산을 그대로 근거 삼아 풀이해 드려요. 이 단계에서만 AI를 씁니다."
+            description="두 사람의 점수와 관계를 바탕으로 어떻게 지내면 좋을지 AI가 풀어 드려요."
             actionLabel="궁합 풀이 생성"
+            basis={describeRelationship(findRelationship(relationship)!, aName, bName)}
           />
-        </div>
+
+          <div className="space-y-12 pt-10">
+            <CompatibilityDetails result={result.compatibility} people={people} />
+
+            <section>
+              <h2 className="text-section">두 사람의 원국</h2>
+              <p className="mt-2 max-w-reading text-help text-muted">
+                점수의 바탕이 된 두 사람의 사주 여덟 글자입니다.
+              </p>
+              <div className="mt-4 border-t border-line lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-12 lg:border-t-0">
+                <ManseDisclosure chart={result.chartA} name={people.a} />
+                <ManseDisclosure chart={result.chartB} name={people.b} />
+              </div>
+            </section>
+
+            <CompatibilityRules
+              result={result.compatibility}
+              people={people}
+              strengthA={result.chartA.analysis.strength.verdict}
+              strengthB={result.chartB.analysis.strength.verdict}
+            />
+          </div>
+        </>
       )}
     </main>
   );
@@ -175,7 +200,7 @@ function BackLink() {
   return (
     <Link
       href="/"
-      className="inline-block text-xs text-[var(--text-muted)] transition hover:text-[var(--px-on-bg-accent)]"
+      className="link-quiet inline-flex min-h-11 items-center text-help"
     >
       ← 카드 테이블로
     </Link>
@@ -185,7 +210,7 @@ function BackLink() {
 export default function CompatibilityPage() {
   // useSearchParams 는 Suspense 안에 있어야 한다.
   return (
-    <Suspense fallback={<main className="page-top page-shell py-10 text-center text-sm text-[var(--text-muted)]">불러오는 중…</main>}>
+    <Suspense fallback={<main className="page-top page-shell py-10 text-center text-body text-muted">불러오는 중…</main>}>
       <CompatibilityInner />
     </Suspense>
   );

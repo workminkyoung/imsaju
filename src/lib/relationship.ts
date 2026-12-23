@@ -59,6 +59,44 @@ export const RELATIONSHIPS = [
 export type RelationshipId = (typeof RELATIONSHIPS)[number]['id'];
 export type Relationship = (typeof RELATIONSHIPS)[number];
 
+/**
+ * 화면에서 관계를 고르는 순서 — 먼저 종류, 그다음 누가 위인지.
+ *
+ * 위 다섯 가지를 묶어 보여 주는 표일 뿐이고, 저장·요청에 쓰는 값은 그대로 RelationshipId 다.
+ * hint 는 화면용 문구다. RELATIONSHIPS 의 description 은 프롬프트에 들어가므로 화면에 쓰지 않는다.
+ */
+export const RELATIONSHIP_TYPES = [
+  {
+    id: 'boss',
+    label: '상사·직원',
+    hint: '지휘하고 평가하는 사이',
+    /** 위에 있는 쪽을 부르는 말 */
+    upper: '상사',
+    /** 누가 위인지에 따라 정해지는 관계 */
+    whenUpper: { a: 'boss-a', b: 'boss-b' },
+  },
+  {
+    id: 'senior',
+    label: '선임·후임',
+    hint: '먼저 들어와 일을 가르치는 사이',
+    upper: '선임',
+    whenUpper: { a: 'senior-a', b: 'senior-b' },
+  },
+  { id: 'peer', label: '동료', hint: '위아래 없이 협업하는 사이', only: 'peer' },
+] as const satisfies readonly (
+  | { id: string; label: string; hint: string; upper: string; whenUpper: { a: RelationshipId; b: RelationshipId } }
+  | { id: string; label: string; hint: string; only: RelationshipId }
+)[];
+
+export type RelationshipType = (typeof RELATIONSHIP_TYPES)[number];
+
+/** 이 관계가 속한 종류 */
+export function relationshipTypeOf(id: RelationshipId): RelationshipType {
+  return RELATIONSHIP_TYPES.find((type) =>
+    'only' in type ? type.only === id : type.whenUpper.a === id || type.whenUpper.b === id,
+  )!;
+}
+
 export const DEFAULT_RELATIONSHIP: RelationshipId = 'peer';
 
 export function findRelationship(id: string): Relationship | undefined {

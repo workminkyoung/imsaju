@@ -1,176 +1,190 @@
 'use client';
 
-import { useState } from 'react';
-import type { CompatibilityResult as Result } from '@/lib/saju/compatibility';
+import type { ReactNode } from 'react';
+import { Disclosure } from './Disclosure';
+import { Hanja } from './Hanja';
+import {
+  SLOT_TITLE,
+  TONE_LABEL,
+  briefItem,
+  describeRelation,
+  itemPoints,
+  signed,
+  toneOf,
+  type People,
+  type Tone,
+} from '@/lib/compatibilityView';
+import { withJosa } from '@/lib/josa';
+import type { CompatibilityItem, CompatibilityResult as Result } from '@/lib/saju/compatibility';
 
-interface Props {
+/*
+ * 점수의 근거. 항목마다 쉬운 설명과 점수를 먼저 보여 주고, 한자·용어·계산식은 펼쳤을 때만 나온다.
+ */
+
+const TONE_COLOR: Record<Tone, string> = {
+  positive: 'text-positive',
+  neutral: 'text-muted',
+  negative: 'text-negative',
+};
+
+/** 어느 자리에서 어떤 관계로 몇 점이 나왔는지 */
+export function CompatibilityDetails({ result, people }: { result: Result; people: People }) {
+  return (
+    <section>
+      <h2 className="text-section">상세 궁합 분석</h2>
+      <p className="mt-2 max-w-reading text-help text-muted">
+        항목마다 두 사람을 견준 점수입니다. +는 맞는 편, −는 부딪히는 편입니다.
+      </p>
+
+      <div className="mt-4 border-t border-line">
+        {result.items.map((item) => (
+          <Item key={item.slot} item={item} result={result} people={people} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function Item({ item, result, people }: { item: CompatibilityItem; result: Result; people: People }) {
+  const points = itemPoints(item);
+  const tone = toneOf(points);
+  const sum = item.relations.reduce((total, relation) => total + relation.points, 0);
+  const limit = result.rules.slotScoreLimit;
+
+  return (
+    <Disclosure
+      className="border-b border-line"
+      summary={
+        <span className="flex items-start justify-between gap-4">
+          <span className="min-w-0">
+            <span className="block text-title">{SLOT_TITLE[item.slot]}</span>
+            <span className="mt-1 block text-help text-muted">{briefItem(item, people)}</span>
+          </span>
+          <span className={`shrink-0 text-right ${TONE_COLOR[tone]}`}>
+            <span className="block text-title tabular-nums">{signed(points)}점</span>
+            <span className="block text-meta">{TONE_LABEL[tone]}</span>
+          </span>
+        </span>
+      }
+    >
+      <p className="text-help text-muted">
+        <strong className="text-ink">{item.slot}</strong>: {result.rules.slotReason[item.slot]}
+      </p>
+
+      <dl className="mt-4 grid max-w-form grid-cols-2 gap-4">
+        {([[people.a, item.a], [people.b, item.b]] as const).map(([name, value], index) => (
+          <div key={index} className="min-w-0">
+            <dt className="text-meta text-muted">{name}</dt>
+            {/* 오행 보완만 글자 한 자가 아니라 "목 강 / 토 없음" 같은 말이 온다 */}
+            <dd className={value.length === 1 ? 'ganji text-hanja' : 'mt-1 text-label'}>{value}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <h3 className="mt-6 text-label">관계와 배점</h3>
+      {item.relations.length === 0 ? (
+        <p className="mt-2 text-help text-muted">{item.note ?? '특별한 관계가 없다'} (0점)</p>
+      ) : (
+        <ul className="mt-2 space-y-2 text-help">
+          {item.relations.map((relation, index) => (
+            <li key={index} className="flex gap-3">
+              <span className={`w-8 shrink-0 font-semibold tabular-nums ${TONE_COLOR[toneOf(relation.points)]}`}>
+                {signed(relation.points)}
+              </span>
+              <span className="min-w-0">
+                <Hanja>{describeRelation(relation.detail, people)}</Hanja>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <h3 className="mt-6 text-label">계산 과정</h3>
+      <p className="mt-2 text-help text-muted tabular-nums">
+        관계 점수 합계 {signed(sum)}
+        {sum !== item.rawScore && ` (한 항목의 한도에 맞춰 ${signed(item.rawScore)}, 한도 ±${limit})`}
+        {' × '}가중치 {item.weight} = <strong className="text-ink">{signed(points)}점</strong>
+      </p>
+    </Disclosure>
+  );
+}
+
+interface RulesProps {
   result: Result;
-  aName: string;
-  bName: string;
+  people: People;
   /** 참고로 덧붙이는 신강·신약. 차트 전체를 받을 필요가 없다. */
   strengthA: string;
   strengthB: string;
 }
 
-/** 점수에 따라 막대 색을 바꾼다. 50이 중립. */
-function scoreColor(score: number): string {
-  if (score >= 55) return 'var(--wood)';
-  if (score >= 45) return 'var(--earth)';
-  return 'var(--fire)';
-}
-
-export function CompatibilityResult({ result, aName, bName, strengthA, strengthB }: Props) {
-  const [showRules, setShowRules] = useState(false);
+/** 점수를 매긴 규칙. 궁금한 사람만 펼쳐 본다. */
+export function CompatibilityRules({ result, people, strengthA, strengthB }: RulesProps) {
+  const { rules, range } = result;
 
   return (
-    <section className="card">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-base font-semibold">궁합</h2>
-        <span className="text-xs text-[var(--text-muted)]">
-          일간 <span className="ganji">{result.dayMasters.a}</span>
-          {' ↔ '}
-          <span className="ganji">{result.dayMasters.b}</span>
-        </span>
-      </div>
-
-      {/* 총점 */}
-      <div className="mt-4 rounded-lg p-4" style={{ background: 'var(--surface-sunken)' }}>
-        <div className="flex items-baseline justify-between">
-          <span className="text-2xl font-bold tabular-nums" style={{ color: scoreColor(result.score) }}>
-            {result.score}
-            <span className="ml-1 text-sm font-normal text-[var(--text-muted)]">/ 100</span>
-          </span>
-          <span className="text-sm font-medium" style={{ color: scoreColor(result.score) }}>
-            {result.verdict}
-          </span>
-        </div>
-
-        <div className="mt-2.5 h-2 overflow-hidden rounded-full" style={{ background: 'var(--border)' }}>
-          <div
-            className="h-full rounded-full transition-all"
-            style={{ width: `${result.score}%`, background: scoreColor(result.score) }}
-          />
-        </div>
-
-        <p className="mt-2.5 text-[11px] leading-relaxed text-[var(--text-muted)]">
-          아래 항목을 가중합한 원점수 {result.weightedTotal}점을 가능 범위
-          ({result.range.min} ~ {result.range.max})에 맞춰 환산한 값입니다.
-          격국·용신까지 본 판단이 아니라 기계적인 참고 지표입니다.
-        </p>
-      </div>
-
-      {/* 항목별 근거 */}
-      <div className="mt-4 -mx-1 overflow-x-auto px-1">
-        <table className="w-full min-w-[34rem] border-collapse text-xs">
-          <thead>
-            <tr className="text-left text-[var(--text-muted)]">
-              <th className="border-b py-2 pr-2 font-medium" style={{ borderColor: 'var(--border)' }}>자리</th>
-              <th className="border-b px-2 py-2 font-medium" style={{ borderColor: 'var(--border)' }}>{aName}</th>
-              <th className="border-b px-2 py-2 font-medium" style={{ borderColor: 'var(--border)' }}>{bName}</th>
-              <th className="border-b px-2 py-2 font-medium" style={{ borderColor: 'var(--border)' }}>관계</th>
-              <th className="border-b px-2 py-2 text-right font-medium" style={{ borderColor: 'var(--border)' }}>점수</th>
-            </tr>
-          </thead>
-          <tbody>
-            {result.items.map((item) => (
-              <tr key={item.slot} className="align-top">
-                <td className="border-b py-2.5 pr-2" style={{ borderColor: 'var(--border)' }}>
-                  <span className="font-medium">{item.slot}</span>
-                  <span className="block text-[10px] text-[var(--text-muted)]">×{item.weight}</span>
-                </td>
-                <td className="ganji border-b px-2 py-2.5 text-sm" style={{ borderColor: 'var(--border)' }}>
-                  {item.a}
-                </td>
-                <td className="ganji border-b px-2 py-2.5 text-sm" style={{ borderColor: 'var(--border)' }}>
-                  {item.b}
-                </td>
-                <td className="border-b px-2 py-2.5" style={{ borderColor: 'var(--border)' }}>
-                  {item.relations.length === 0 ? (
-                    <span className="text-[var(--text-muted)]">{item.note ?? '없음'}</span>
-                  ) : (
-                    <ul className="space-y-0.5">
-                      {item.relations.map((relation, i) => (
-                        <li key={i} className="leading-relaxed">
-                          <span
-                            className="mr-1 rounded px-1 py-0.5 text-[10px] font-medium"
-                            style={{
-                              background: relation.points >= 0 ? 'var(--accent-soft)' : 'var(--border)',
-                              color: relation.points >= 0 ? 'var(--accent)' : 'var(--text-muted)',
-                            }}
-                          >
-                            {relation.points > 0 ? '+' : ''}{relation.points}
-                          </span>
-                          {relation.detail}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </td>
-                <td
-                  className="border-b px-2 py-2.5 text-right tabular-nums"
-                  style={{ borderColor: 'var(--border)' }}
-                >
-                  <span className="font-medium">{Math.round(item.weightedScore * 100) / 100}</span>
-                  <span className="block text-[10px] text-[var(--text-muted)]">
-                    {item.rawScore} × {item.weight}
-                  </span>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      {/* 배점 규칙 */}
-      <button
-        type="button"
-        onClick={() => setShowRules((v) => !v)}
-        className="mt-4 text-xs text-[var(--text-muted)] underline-offset-2 transition hover:text-[var(--accent)] hover:underline"
-      >
-        {showRules ? '배점 규칙 접기' : '배점 규칙 펼치기'}
-      </button>
-
-      {showRules && (
-        <div
-          className="mt-3 space-y-3 rounded-lg p-3.5 text-xs leading-relaxed"
-          style={{ background: 'var(--surface-sunken)' }}
-        >
-          <div>
-            <span className="font-medium">관계 점수</span>
-            <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-[var(--text-muted)]">
-              {Object.entries(result.rules.relationPoints).map(([name, points]) => (
-                <span key={name}>
-                  {name}{' '}
-                  <span style={{ color: points >= 0 ? 'var(--wood)' : 'var(--fire)' }}>
-                    {points > 0 ? '+' : ''}{points}
-                  </span>
-                </span>
-              ))}
-            </div>
-            <p className="mt-1.5 text-[11px] text-[var(--text-muted)]">
-              한 자리에 여러 관계가 겹칠 수 있고, 그 합은 −{result.rules.slotScoreLimit} ~ +
-              {result.rules.slotScoreLimit} 로 잘립니다.
-            </p>
-          </div>
-
-          <div>
-            <span className="font-medium">자리별 가중치</span>
-            <ul className="mt-1.5 space-y-0.5 text-[var(--text-muted)]">
-              {Object.entries(result.rules.slotWeights).map(([slot, weight]) => (
-                <li key={slot}>
-                  <span className="text-[var(--text)]">{slot} ×{weight}</span> —{' '}
-                  {result.rules.slotReason[slot as keyof typeof result.rules.slotReason]}
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <p className="text-[11px] text-[var(--text-muted)]">
-            {aName}은 {strengthA}, {bName}은 {strengthB}
-            으로 추정됩니다. 이 값은 점수에 직접 들어가지 않고 풀이에서 참고용으로 쓰입니다.
+    <Disclosure
+      className="border-y border-line"
+      summary={
+        <>
+          <span className="block text-title">점수 계산 방법</span>
+          <span className="mt-1 block text-help text-muted">배점 규칙과 100점으로 환산하는 방법</span>
+        </>
+      }
+    >
+      <div className="max-w-reading space-y-6 text-help text-muted">
+        <Rule title="100점으로 환산">
+          <p>
+            위 항목 점수를 모두 더한 원점수는 {result.weightedTotal}점입니다. 가능한 범위({range.min} ~{' '}
+            {range.max})에서 어디쯤인지를 0~100으로 바꾼 것이 궁합 점수이고, 50점이 중립입니다.
           </p>
-        </div>
-      )}
-    </section>
+          <p className="mt-2">격국·용신까지 본 판단이 아니라 기계적인 참고 지표입니다.</p>
+        </Rule>
+
+        <Rule title="관계 점수">
+          <ul className="flex flex-wrap gap-x-4 gap-y-1">
+            {Object.entries(rules.relationPoints).map(([name, points]) => (
+              <li key={name}>
+                {name}{' '}
+                <span className={`tabular-nums ${TONE_COLOR[toneOf(points)]}`}>{signed(points)}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2">
+            한 항목에 여러 관계가 겹칠 수 있고, 그 합은 −{rules.slotScoreLimit} ~ +{rules.slotScoreLimit}로
+            제한합니다.
+          </p>
+        </Rule>
+
+        <Rule title="항목별 가중치">
+          <ul className="space-y-1">
+            {Object.entries(rules.slotWeights).map(([slot, weight]) => (
+              <li key={slot}>
+                <span className="text-ink">
+                  {slot} ×{weight}
+                </span>
+                : {rules.slotReason[slot as keyof typeof rules.slotReason]}
+              </li>
+            ))}
+          </ul>
+        </Rule>
+
+        <Rule title="점수에 넣지 않은 값">
+          <p>
+            {withJosa(people.a, '은/는')} {strengthA}, {withJosa(people.b, '은/는')}{' '}
+            {withJosa(strengthB, '으로/로')} 추정됩니다. 점수에는 들어가지 않고 풀이에서 참고용으로만
+            쓰입니다.
+          </p>
+        </Rule>
+      </div>
+    </Disclosure>
+  );
+}
+
+function Rule({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div>
+      <h3 className="text-label text-ink">{title}</h3>
+      <div className="mt-2">{children}</div>
+    </div>
   );
 }
