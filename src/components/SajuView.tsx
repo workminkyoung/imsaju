@@ -28,29 +28,29 @@ const READING_STEPS = [
  * 카드 한 장의 사주 화면.
  *
  * 읽는 순서를 화면이 먼저 말해 준다 — 원국(여덟 글자)에서 출발해 오행·십신·대운으로
- * 풀어 보고, 그 전부를 근거로 삼아 사주풀이로 넘어간다. 그래서 분석 칸들을 머리띠
- * 아래 한 덩어리로 묶고, 사주풀이는 화살표로 떼어 내 테두리를 둘렀다.
+ * 풀어 보고, 그 전부를 근거로 삼아 사주풀이로 넘어간다. 그래서 분석 구역들을 묶음 제목
+ * 아래 한 덩어리로 두고, 사주풀이는 화살표로 떼어 내 테두리를 둘렀다.
  *
  * 풀이를 요청할 때만 입력을 서버로 보내고, 서버는 다시 계산해 쓰고 저장하지 않는다.
  */
 export function SajuView({ profileId, name, chart, savedReading }: Props) {
   return (
-    <div className="space-y-4">
-      <h2 className="text-lg font-semibold">{name} 님의 사주</h2>
+    <div className="space-y-12">
+      <h2 className="text-page">{name} 님의 사주</h2>
 
-      {/* 머리띠 — 아래 세 칸이 한 묶음임을 알린다 */}
-      <section className="card flex items-center gap-3 py-3.5">
-        <IconDiamond className="size-5 shrink-0" style={{ color: 'var(--accent)' }} />
-        <h3 className="text-base font-bold whitespace-nowrap">만세력 분석 결과</h3>
-        <p className="hidden text-xs text-[var(--text-muted)] sm:block">
-          당신의 사주를 구성하는 핵심 데이터입니다.
-        </p>
-        <span className="h-px flex-1" style={{ background: 'var(--border)' }} />
-        <IconDiamond className="size-3.5 shrink-0" style={{ color: 'var(--border)' }} />
-      </section>
+      {/* 묶음 제목 — 아래 세 구역이 한 묶음임을 알린다 */}
+      <div className="space-y-6">
+        <div className="flex items-center gap-3">
+          <IconDiamond className="size-5 shrink-0 text-brand" />
+          <h3 className="text-section whitespace-nowrap">만세력 분석 결과</h3>
+          <p className="hidden text-help text-muted sm:block">
+            당신의 사주를 구성하는 핵심 데이터입니다.
+          </p>
+        </div>
 
-      {/* 여덟 글자 자체. 아래 분석이 모두 여기서 나오므로 맨 앞에 둔다 */}
-      <ManseTable chart={chart} />
+        {/* 여덟 글자 자체. 아래 분석이 모두 여기서 나오므로 맨 앞에 둔다 */}
+        <ManseTable chart={chart} />
+      </div>
 
       {/* 원국에서 뽑아낸 것들 — 둘은 나란히 읽는 편이 빠르다 */}
       <Analysis chart={chart} />
@@ -58,15 +58,15 @@ export function SajuView({ profileId, name, chart, savedReading }: Props) {
       <LuckCycles chart={chart} />
 
       {/* 분석에서 풀이로 넘어간다는 표시 */}
-      <div className="flex justify-center py-1" aria-hidden>
+      <div className="flex justify-center" aria-hidden>
         <svg
           viewBox="0 0 24 24"
           fill="none"
-          stroke="var(--px-on-bg-accent)"
+          stroke="currentColor"
           strokeWidth="1.6"
           strokeLinecap="round"
           strokeLinejoin="round"
-          className="size-6 opacity-70"
+          className="size-6 text-gold"
         >
           <path d="M12 4v13M6.5 12.5 12 18l5.5-5.5" />
         </svg>

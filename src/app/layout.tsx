@@ -1,6 +1,21 @@
 import type { Metadata } from 'next';
+import localFont from 'next/font/local';
 import Link from 'next/link';
 import './globals.css';
+
+/*
+ * Noto Serif KR 에서 브랜드 문구와 사주 한자만 뽑은 파일(19KB, OFL — fonts/OFL.txt).
+ *
+ * 전체 글꼴을 웹에서 받으면 글꼴 CSS 만 95KB 이고 간지 22자가 조각 파일 12개에 흩어져 있다.
+ * 화면에 새 한자나 명조 문구를 더하면 이 파일도 다시 뽑아야 한다.
+ */
+const hanja = localFont({
+  src: './fonts/NotoSerifKR-600-subset.woff2',
+  weight: '600',
+  display: 'swap',
+  variable: '--font-hanja',
+  adjustFontFallback: false,
+});
 
 export const metadata: Metadata = {
   title: 'IMSaju — 만세력 · 사주풀이',
@@ -10,13 +25,13 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ko">
+    <html lang="ko" className={hanja.variable}>
       <body>
         {/*
           바깥 틀은 높이만 잡고 폭은 쥐지 않는다. 메인 카드 테이블이 화면 좌우 끝과
           아래 끝까지 이어져야 해서, 가운데 폭은 각 페이지가 .page-shell 로 정한다.
 
-          상단에 머리말 블록을 따로 두지 않는다. 배경(크림)이 화면 전체를 덮고 그 위에
+          상단에 머리말 블록을 따로 두지 않는다. 배경(한지색)이 화면 전체를 덮고 그 위에
           로고와 관리자 링크만 모서리에 얹힌다 — 띠·테두리·바탕이 없으므로 카드 테이블이
           위쪽까지 그대로 이어져 보인다.
 
@@ -32,14 +47,20 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           모서리에 그대로 붙는다.
         */}
         <div className="relative flex min-h-screen flex-col pt-20 sm:pt-0">
-          <Link href="/" className="absolute top-5 left-4 z-40 sm:left-6">
-            <h1 className="text-2xl font-bold tracking-tight">IMSaju</h1>
-            <p className="mt-0.5 text-xs text-[var(--text-muted)]">프로들의 궁합</p>
+          <Link
+            href="/"
+            className="absolute top-4 left-4 z-40 flex min-h-11 items-center gap-2.5 text-brand sm:left-8"
+          >
+            <span aria-hidden className="seal">合</span>
+            <span>
+              <h1 className="font-serif text-section leading-tight font-semibold">IMSaju</h1>
+              <span className="block text-meta text-muted">프로들의 궁합</span>
+            </span>
           </Link>
 
           <Link
             href="/admin"
-            className="absolute top-7 right-4 z-40 text-xs text-[var(--text-muted)] transition hover:text-[var(--px-on-bg-accent)] sm:right-6"
+            className="link-quiet absolute top-4 right-2.5 z-40 flex min-h-11 items-center px-1.5 text-meta sm:right-6.5"
           >
             관리자
           </Link>

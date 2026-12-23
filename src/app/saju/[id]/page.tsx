@@ -52,27 +52,27 @@ export default function SajuPage() {
   }, [id]);
 
   return (
-    <main className="page-top page-shell space-y-4 pb-12">
+    <main className="page-top page-shell space-y-6 pb-16">
       <Link
         href="/"
-        className="inline-block text-xs text-[var(--text-muted)] transition hover:text-[var(--px-on-bg-accent)]"
+        className="link-quiet inline-flex min-h-11 items-center text-help"
       >
         ← 카드 테이블로
       </Link>
 
       {state.status === 'loading' && (
-        <p className="py-10 text-center text-sm text-[var(--text-muted)]">불러오는 중…</p>
+        <p className="py-10 text-center text-body text-muted">불러오는 중…</p>
       )}
 
       {state.status === 'missing' && (
-        <div className="card text-sm leading-relaxed">
+        <div className="max-w-reading text-body">
           이 브라우저에 없는 카드입니다. 카드는 만든 브라우저에만 저장되고, 오래 쓰지 않으면
           지워집니다.
         </div>
       )}
 
       {state.status === 'error' && (
-        <div className="card text-sm" style={{ borderColor: 'var(--accent)', color: 'var(--accent)' }}>
+        <div role="alert" className="notice notice-error text-body">
           {state.message}
         </div>
       )}

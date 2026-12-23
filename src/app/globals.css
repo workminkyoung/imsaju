@@ -1,28 +1,23 @@
 @import 'tailwindcss';
 
 /*
-  픽셀 디자인 시스템 — 카드·버튼 이미지에서 뽑은 색. 설명은 docs/design-system.md
+  색은 두 묶음이다. 화면에서는 두 번째 묶음(역할 이름)만 쓴다.
+
+  1. --px-*  픽셀 그림에서 뽑은 색. 그림과 맞닿는 카드 테이블에서만 쓴다.
+  2. 나머지   읽기 화면의 역할별 색. 대비 수치는 DESIGN.md 4.1
 */
 :root {
-  --px-bg: #eee3c4;
-  --px-on-bg: #3a1014;
-  --px-on-bg-muted: #6b3a34;
-  /* 배경이 크림색이라 크림 강조는 묻힌다. 배경 위 링크 hover·포커스는 이 색을 쓴다 */
-  --px-on-bg-accent: #a32a26;
   --px-cream: #e0d8b0;
   --px-cream-ink: #f3ecd0;
   --px-deep: #3a1014;
-  --px-panel: #561a1e;
   --px-line: #b5524a;
-  --px-slot: #7a2e2e;
   --px-outline: #282020;
-  --px-btn: #b8402f;
-  --px-btn-ink: #ffffff;
-  --px-btn-hover: #cf553d;
-  --px-btn-pressed: #7a2622;
-  --px-btn-disabled: #87706c;
+  --px-spark: #b8402f;
+  /* 카드 앞면 오행 막대의 빈 부분 */
+  --px-track: rgb(0 0 0 / 0.4);
+  --px-shadow: rgb(0 0 0 / 0.18);
 
-  /* 짙은 적갈색 카드 위 오행색 — UI 공통 오행색(--wood 등)보다 밝다 */
+  /* 짙은 적갈색 카드 그림 위 오행색 */
   --px-wood: #5fd18a;
   --px-fire: #ff6b6b;
   --px-earth: #e8b85a;
@@ -30,50 +25,153 @@
   --px-water: #5aa2ff;
 }
 
-/*
-  만세력은 한자와 한글이 섞이고 표가 많다. 가독성이 전부라
-  색과 간격을 토큰으로 묶어 화면 전체에서 같은 규칙을 쓴다.
-  화면용 토큰은 모두 픽셀 토큰(--px-*)을 가리킨다. 픽셀 그림이 모드와 상관없이
-  같은 색이라 라이트·다크 구분 없이 한 벌만 둔다.
-*/
 :root {
-  --bg: var(--px-bg);
-  /* 패널(.card·.surface) — 카드 안 패널처럼 짙은 적갈색 */
-  --surface: var(--px-panel);
-  --surface-sunken: var(--px-deep);
-  --border: var(--px-line);
-  /* 패널 안 글자 */
-  --panel-text: var(--px-cream-ink);
-  --panel-text-muted: rgb(243 236 208 / 0.68);
-  /* 바탕(배경) 위 글자는 짙은 적갈색. 패널 안에서는 아래 .card/.surface 가 panel-* 로 되돌린다 */
-  --text: var(--px-on-bg);
-  --text-muted: var(--px-on-bg-muted);
-  /* 강조 — 크림. 크림 바탕 위 글자는 --on-accent */
-  --accent: var(--px-cream);
-  --accent-soft: var(--px-slot);
-  --on-accent: var(--px-deep);
+  /* 면 — 한지 바탕, 따뜻한 백색 카드, 카드 안의 한 단계 낮은 면 */
+  --bg: #f8f5ee;
+  --surface: #fffefa;
+  --surface-sunken: #f5f1e8;
 
-  /* 오행 색 — 계산 결과와 UI가 같은 값을 쓴다. 패널이 짙은 적갈색이라 밝은 톤 */
-  --wood: var(--px-wood);
-  --fire: var(--px-fire);
-  --earth: var(--px-earth);
-  --metal: var(--px-metal);
-  --water: var(--px-water);
+  /* 글자 — 먹색 */
+  --text: #292421;
+  --text-muted: #746b63;
+
+  /* 선. --border 는 장식용이라 대비가 낮다. 입력칸처럼 경계를 알아봐야 하면 control 을 쓴다 */
+  --border: #e5ded3;
+  --border-control: #8a7f70;
+
+  /* 버건디 — 브랜드, 제목 강조, 선택된 상태 */
+  --brand: #591e24;
+  --focus: var(--brand);
+
+  /* 주홍 — 주요 행동. strong 은 hover 와 링크·오류 글자, pressed 는 누르는 중 */
+  --action: #ad3c2b;
+  --action-strong: #96301f;
+  --action-pressed: #7a2618;
+  --on-action: #fffefa;
+
+  /* 금색 — 장식 전용. 밝은 면 위에서는 대비가 2.5:1 이라 글자에 쓰지 않는다 */
+  --gold: #c99b50;
+
+  /* 안내·오류 띠 바탕 */
+  --notice: #f8e9e1;
+
+  /* 점수의 좋고 나쁨. 오행색을 빌려 쓰지 않는다 */
+  --positive: #2f6b47;
+  --neutral: #7d5713;
+  --negative: #96301f;
+
+  /* 오행 — 밝은 면 위 */
+  --wood: #2a7048;
+  --fire: #b53a30;
+  --earth: #7d5713;
+  --metal: #5f6670;
+  --water: #2a5f9e;
 }
 
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-sunken: var(--surface-sunken);
+  --color-notice: var(--notice);
   --color-line: var(--border);
+  --color-control: var(--border-control);
   --color-ink: var(--text);
   --color-muted: var(--text-muted);
-  --color-accent: var(--accent);
-  --color-accent-soft: var(--accent-soft);
+  --color-brand: var(--brand);
+  --color-gold: var(--gold);
+  --color-danger: var(--action-strong);
+  --color-positive: var(--positive);
+  --color-negative: var(--negative);
+}
+
+/*
+  폭과 모서리. 간격은 Tailwind 기본 단위(1 = 4px)를 그대로 쓰되 아래 단계만 고른다.
+
+    1  4px  매우 가까운 요소      6  24px  카드 사이
+    2  8px  라벨과 입력칸         8  32px  카드 안쪽 여백
+    3  12px 관련 요소 사이        12 48px  섹션 사이
+    4  16px 일반 요소 사이        16 64px  페이지의 큰 영역 사이
+*/
+@theme {
+  /* 콘텐츠 폭 1024px. 좌우 여백은 .page-shell 이 따로 더한다 */
+  --container-page: 64rem;
+  --container-form: 37.5rem;
+  /* 이어 읽는 글 */
+  --container-reading: 42rem;
+  --radius-card: 1rem;
+  --radius-control: 0.625rem;
+  /* 화면 전체의 상태 변화 속도. 뒤집히는 카드처럼 큰 움직임만 따로 정한다 */
+  --default-transition-duration: 180ms;
+}
+
+/*
+  글자 단계. 크기·줄 간격·굵기를 한 이름으로 묶어 `text-section` 처럼 하나만 쓴다.
+  이름은 크기가 아니라 역할이다. 여기 없는 크기를 화면에서 새로 만들지 않는다.
+  크기는 rem 이라 브라우저 글자 크기 설정을 따른다(1rem = 16px).
+*/
+@theme {
+  /* 페이지 제목 28px */
+  --text-page: 1.75rem;
+  --text-page--line-height: 1.4;
+  --text-page--font-weight: 700;
+  /* 섹션 제목 20px */
+  --text-section: 1.25rem;
+  --text-section--line-height: 1.4;
+  --text-section--font-weight: 600;
+  /* 카드 제목 17px */
+  --text-title: 1.0625rem;
+  --text-title--line-height: 1.5;
+  --text-title--font-weight: 600;
+  /* 본문 16px */
+  --text-body: 1rem;
+  --text-body--line-height: 1.7;
+  --text-body--font-weight: 400;
+  /* 입력값 16px — 이보다 작으면 iOS 가 입력할 때 화면을 확대한다 */
+  --text-input: 1rem;
+  --text-input--line-height: 1.5;
+  --text-input--font-weight: 500;
+  /* 주요 버튼 16px */
+  --text-button: 1rem;
+  --text-button--line-height: 1.5;
+  --text-button--font-weight: 600;
+  /* 입력 라벨·보조 버튼 14px */
+  --text-label: 0.875rem;
+  --text-label--line-height: 1.5;
+  --text-label--font-weight: 500;
+  /* 보조 설명 14px */
+  --text-help: 0.875rem;
+  --text-help--line-height: 1.6;
+  --text-help--font-weight: 400;
+  /* 부가 정보 13px — 가장 작은 단계 */
+  --text-meta: 0.8125rem;
+  --text-meta--line-height: 1.5;
+  --text-meta--font-weight: 400;
+  /* 궁합 점수 48~56px */
+  --text-score: clamp(3rem, 2.6rem + 1.6vw, 3.5rem);
+  --text-score--line-height: 1.1;
+  --text-score--font-weight: 700;
+  /* 사주 주요 한자 32~40px */
+  --text-hanja: clamp(2rem, 1.7rem + 1.2vw, 2.5rem);
+  --text-hanja--line-height: 1.25;
+  --text-hanja--font-weight: 600;
+  /* 대운·세운처럼 여럿이 늘어선 한자 24px */
+  --text-hanja-sm: 1.5rem;
+  --text-hanja-sm--line-height: 1.25;
+  --text-hanja-sm--font-weight: 600;
+  /* 메인 화면의 계절 문구 34px */
+  --text-display: 2.125rem;
+  --text-display--line-height: 1.3;
+  --text-display--font-weight: 600;
+
+  /*
+    명조체. 저장소에 든 파일은 브랜드 문구와 사주 한자만 담은 600 굵기 한 벌이다
+    (layout.tsx). 한글 이름처럼 정해지지 않은 글에는 쓰지 않는다 — 빠진 글자만
+    다른 글꼴로 나온다.
+  */
+  --font-serif: var(--font-hanja), 'Noto Serif KR', 'Nanum Myeongjo', 'Batang', serif;
 }
 
 html {
-  /* 페이지 바탕은 밝고 패널만 어둡다. 패널 안은 아래 .card/.surface 가 dark 로 바꾼다 */
   color-scheme: light;
 }
 
@@ -82,56 +180,403 @@ body {
   color: var(--text);
   font-family:
     'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic',
-    system-ui, sans-serif;
+    'Noto Sans KR', system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
+  line-height: 1.7;
+  /* 한글은 어절에서만 줄을 바꾼다. 칸보다 긴 말(긴 이름·영문)만 예외로 끊는다 */
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+  /* 켜짐은 체크·점 모양이 함께 알려 준다 */
+  input[type='checkbox'],
+  input[type='radio'],
+  input[type='range'] {
+    accent-color: var(--brand);
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+  /* 마지막 줄에 한 어절만 남지 않게 */
+  p,
+  li,
+  dd {
+    text-wrap: pretty;
+  }
 }
 
 /* 간지 한자는 본문보다 크고 또렷해야 읽힌다 */
 .ganji {
-  font-family: 'Noto Serif KR', 'Nanum Myeongjo', 'Batang', serif;
+  font-family: var(--font-serif);
   font-weight: 600;
   letter-spacing: 0.02em;
 }
 
+/* 한글 문장에 섞인 한자. 같은 크기면 한글보다 작아 보여 조금 키우고, 줄 높이는 건드리지 않는다 */
+.hanja {
+  font-family: var(--font-serif);
+  font-size: 1.08em;
+  line-height: 1;
+}
+
 /* 폼 요소 공통 */
 .field {
-  @apply w-full rounded-lg border px-3 py-2 text-sm outline-none transition;
-  background: var(--surface-sunken);
-  border-color: var(--border);
+  @apply min-h-12 w-full rounded-control border px-3 py-2 text-input transition;
+  background: var(--surface);
+  border-color: var(--border-control);
   color: var(--text);
 }
-.field:focus {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent);
-}
-
-.label {
-  @apply mb-1.5 block text-xs font-medium;
+.field::placeholder {
   color: var(--text-muted);
+  opacity: 1;
 }
-
-.card {
-  @apply rounded-xl border p-5;
-  background: var(--surface);
-  border-color: var(--border);
-  /* 픽셀 규칙 — 흐린 그림자 대신 딱딱한 오프셋 그림자 */
-  box-shadow: 3px 3px 0 var(--px-outline);
+.field:hover:not(:disabled) {
+  border-color: var(--text);
 }
-.card .card {
-  box-shadow: none;
+.field:focus {
+  border-color: var(--focus);
+  outline: 2px solid var(--focus);
+  outline-offset: 0;
+}
+.field[aria-invalid='true'] {
+  border-color: var(--action-strong);
+}
+/* 못 쓰는 칸은 색뿐 아니라 점선으로도 알린다 */
+.field:disabled {
+  background: var(--surface-sunken);
+  border-style: dashed;
+  color: var(--text-muted);
+  opacity: 1;
+  cursor: not-allowed;
 }
 
 /*
-  패널 범위. 배경 위 글자는 짙은 적갈색이지만 패널 바탕도 어두우니
-  그 안에서는 글자 토큰을 패널용으로 되돌린다. .card 가 아닌 패널은 .surface 를 붙인다.
+  규격만 정하는 층. 유틸리티가 이길 수 있어 한 곳만 다르게 쓸 때 덮어쓴다.
+  색과 상태는 아래 레이어 밖 규칙이 맡는다.
 */
-.card,
-.surface,
-.field {
-  --text: var(--panel-text);
-  --text-muted: var(--panel-text-muted);
+@layer components {
+  .label {
+    @apply mb-2 block text-label;
+    color: var(--text-muted);
+  }
+
+  /*
+    카드는 화면에서 따로 떼어 볼 것(풀이, 입력 폼, 점수)에만 쓴다. 나머지 구역은 상자 없이
+    제목과 여백으로 나누고, 카드 안에 카드를 넣지 않는다.
+  */
+  .card {
+    @apply rounded-card border p-5 sm:p-8;
+    background: var(--surface);
+    border-color: var(--border);
+  }
+
+  /* 주요 버튼 52px, 일반 버튼 44px */
+  .px-btn {
+    @apply min-h-13 rounded-control px-6;
+  }
+  .btn-secondary,
+  .choice {
+    @apply min-h-11 rounded-control px-4;
+  }
+}
+
+/*
+  버건디 면. 궁합 점수, 원국의 여덟 글자, 지금 지나는 운, 선택된 버튼처럼 핵심에만 쓴다.
+  색 이름은 그대로 두고 값만 어두운 면에 맞게 바꾸므로, 안쪽 요소는 어디에 있는지 몰라도 된다.
+*/
+.on-brand,
+.choice[aria-pressed='true'],
+.choice:has(> :checked) {
+  --surface: #591e24;
+  --surface-sunken: #45151a;
+  --text: #fbf3e4;
+  --text-muted: #dcc5b4;
+  --border: #8c5254;
+  --border-control: #b98a80;
+  --focus: #fbf3e4;
+  --positive: #8fd9ac;
+  --neutral: #ebc06a;
+  --negative: #ffab9e;
+  --wood: #6fd497;
+  --fire: #ff9a8c;
+  --earth: #ebc06a;
+  --metal: #d3d8e0;
+  --water: #8dbeff;
+  background: var(--surface);
+  border-color: var(--surface);
   color: var(--text);
-  color-scheme: dark;
+}
+
+/* 버건디 면 위에서는 밝고 어두움을 뒤집어야 고른 버튼이 보인다 */
+.on-brand .choice[aria-pressed='true'] {
+  --surface: #fbf3e4;
+  --text: #591e24;
+}
+.on-brand .choice:not([aria-pressed='true']):hover:not(:disabled),
+.on-brand .btn-secondary:hover:not(:disabled) {
+  border-color: var(--gold);
+  color: var(--text);
+}
+
+/* 결과 카드 안쪽의 가는 금색 선. 족자의 테두리처럼 한 겹만 두르고 이 카드에만 쓴다 */
+.framed {
+  outline: 1px solid color-mix(in srgb, var(--gold) 55%, transparent);
+  outline-offset: -8px;
+}
+
+/* 로고 옆 인장. 브랜드 표시라 로고에만 쓴다 */
+.seal {
+  @apply inline-flex size-8 items-center justify-center rounded-[4px] font-serif text-title leading-none font-semibold;
+  background: var(--brand);
+  color: var(--on-action);
+  box-shadow: inset 0 0 0 2px var(--brand), inset 0 0 0 3px color-mix(in srgb, var(--gold) 70%, transparent);
+}
+
+/* 가장 좁은 화면에서는 로고 옆 해 그림과 부딪히므로 글자만 남긴다 */
+@media (max-width: 359px) {
+  .seal {
+    display: none;
+  }
+}
+
+/* 여럿 중 하나를 고르는 버튼. 선택은 바탕색과 ✓ 로 함께 알린다 */
+.choice,
+.btn-secondary {
+  @apply border transition;
+  cursor: pointer;
+}
+.choice:not([aria-pressed='true'], :has(> :checked)),
+.btn-secondary {
+  background: var(--surface);
+  border-color: var(--border-control);
+  color: var(--text);
+}
+.choice:not([aria-pressed='true'], :has(> :checked)):hover:not(:disabled),
+.btn-secondary:hover:not(:disabled) {
+  background: var(--surface-sunken);
+  border-color: var(--brand);
+  color: var(--brand);
+}
+.choice:not([aria-pressed='true'], :has(> :checked)):active:not(:disabled),
+.btn-secondary:active:not(:disabled) {
+  background: var(--border);
+}
+/* 모서리에 띄워 글자 자리를 차지하지 않게 한다. 좁은 화면에서 줄이 바뀌지 않는다 */
+.choice {
+  position: relative;
+}
+.choice[aria-pressed='true']::before,
+.choice:has(> :checked)::before {
+  content: '✓' / '';
+  position: absolute;
+  top: 0.2rem;
+  right: 0.4rem;
+  font-size: 0.75rem;
+  line-height: 1;
+}
+/* 버튼 바깥은 밝은 면이라 초점 선은 밝은 면의 색으로 되돌린다 */
+.choice:focus-visible,
+.choice:has(> :focus-visible) {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+.on-brand .choice:focus-visible {
+  outline-color: #fbf3e4;
+}
+
+/*
+  이어 붙인 선택 버튼. 바깥 테두리까지 합쳐 입력칸과 같은 48px 이다.
+  초점 선이 잘리지 않도록 overflow 를 숨기지 않고 안쪽 버튼의 모서리를 맞춘다.
+*/
+.segmented {
+  @apply grid auto-cols-fr grid-flow-col rounded-control border;
+  background: var(--surface);
+  border-color: var(--border-control);
+}
+.segmented[aria-invalid='true'] {
+  border-color: var(--action-strong);
+}
+.segmented .choice {
+  display: flex;
+  min-height: 2.875rem;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: calc(var(--radius-control) - 1px);
+}
+
+/* 아직 고르지 않았을 때도 둘로 나뉜 칸임이 보이게 한다 */
+.segmented:not(:has(:checked)) .choice + .choice {
+  border-left: 1px solid var(--border-control);
+  border-radius: 0 calc(var(--radius-control) - 1px) calc(var(--radius-control) - 1px) 0;
+}
+
+/* 체크박스·라디오와 설명이 한 줄인 칸. 글자까지 눌리고 높이는 44px */
+.check-row {
+  @apply flex min-h-11 w-fit cursor-pointer items-center gap-3;
+}
+.check-row input {
+  @apply size-5 shrink-0;
+}
+/* 설명이 두 줄 이상이면 첫 줄에 맞춘다 */
+.check-row-top {
+  align-items: flex-start;
+}
+.check-row-top input {
+  @apply mt-1;
+}
+.check-row:has(:disabled) {
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+
+/* 폼의 한 묶음. 카드 안에 상자를 또 두지 않고 선으로만 나눈다 */
+.form-section + .form-section {
+  @apply mt-8 border-t pt-8;
+  border-color: var(--border);
+}
+
+/* 펼쳐 보는 칸 (Disclosure.tsx) */
+.disclosure > summary {
+  @apply flex min-h-11 cursor-pointer list-none flex-wrap items-center gap-x-4 gap-y-1 py-4 transition;
+}
+.disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+.disclosure > summary:focus-visible {
+  border-radius: var(--radius-control);
+}
+.disclosure-toggle {
+  @apply flex shrink-0 items-center gap-1.5 transition;
+  margin-left: auto;
+  color: var(--brand);
+  text-underline-offset: 3px;
+}
+.disclosure-toggle::after {
+  content: '';
+  width: 0.45em;
+  height: 0.45em;
+  border-right: 1.5px solid;
+  border-bottom: 1.5px solid;
+  transform: translateY(-25%) rotate(45deg);
+  transition: transform 180ms;
+}
+.disclosure[open] > summary .disclosure-toggle::after {
+  transform: translateY(25%) rotate(225deg);
+}
+.disclosure > summary:hover .disclosure-toggle {
+  color: var(--action-strong);
+  text-decoration: underline;
+}
+.disclosure > summary:active .disclosure-toggle {
+  color: var(--action-pressed);
+}
+.disclosure[open] > summary .disclosure-when-closed,
+.disclosure:not([open]) > summary .disclosure-when-open {
+  display: none;
+}
+.disclosure-body {
+  @apply pb-6;
+}
+.disclosure[open] > .disclosure-body {
+  animation: reveal 200ms ease-out;
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+/* 언제 끝날지 모르는 기다림. 글이 함께 있으므로 장식으로만 쓴다 */
+.progress {
+  @apply h-1 overflow-hidden rounded-full;
+  background: var(--border);
+}
+.progress::after {
+  content: '';
+  display: block;
+  width: 30%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--gold);
+  animation: progress 1.6s ease-in-out infinite alternate;
+}
+@keyframes progress {
+  to {
+    transform: translateX(233%);
+  }
+}
+.choice:disabled,
+.btn-secondary:disabled {
+  border-style: dashed;
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* 본문 사이의 조용한 링크·글자 버튼 */
+.link-quiet {
+  color: var(--text-muted);
+  text-underline-offset: 3px;
+  transition: color 180ms;
+  cursor: pointer;
+}
+.link-quiet:hover:not(:disabled) {
+  color: var(--action-strong);
+  text-decoration: underline;
+}
+.link-quiet:active:not(:disabled) {
+  color: var(--brand);
+}
+.link-quiet:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* 안내 띠. 오류는 ! , 성공은 ✓ 를 색과 함께 붙인다 */
+.notice {
+  @apply rounded-control border border-transparent p-4;
+  background: var(--notice);
+  color: var(--text);
+}
+.notice-error {
+  border-color: var(--action-strong);
+}
+.notice-error,
+.error-text {
+  color: var(--action-strong);
+}
+.notice-success {
+  background: var(--surface);
+  border-color: var(--positive);
+  color: var(--positive);
+}
+.notice-error::before,
+.notice-success::before,
+.error-text::before {
+  content: '!' / '오류';
+  display: inline-block;
+  width: 1.25em;
+  margin-right: 0.4em;
+  border-radius: 999px;
+  background: var(--action-strong);
+  color: var(--on-action);
+  font-size: 0.85em;
+  font-weight: 700;
+  line-height: 1.25em;
+  text-align: center;
+}
+.notice-success::before {
+  content: '✓' / '';
+  background: var(--positive);
 }
 
 /*
@@ -139,36 +584,53 @@ body {
   화면 끝까지 깔려야 하는 메인 카드 테이블만 이 틀 밖에 둔다.
 */
 .page-shell {
-  @apply mx-auto w-full max-w-5xl px-4 sm:px-6;
+  --gutter: 1rem;
+  @apply mx-auto w-full;
+  max-width: calc(var(--container-page) + var(--gutter) * 2);
+  padding-inline: var(--gutter);
+}
+/* 입력 화면은 좁게 — 입력칸과 버튼이 길어지지 않게 한다 */
+.page-shell-form {
+  max-width: calc(var(--container-form) + var(--gutter) * 2);
+}
+@media (min-width: 640px) {
+  .page-shell {
+    --gutter: 2rem;
+  }
 }
 
 /*
  * 로고·관리자는 머리말 블록 없이 배경 위에 떠 있다. 글이 그 아래로 깔리지 않게 비우는 자리.
  *
- * 좁은 화면은 바깥 틀(layout.tsx)이 이미 비워 두므로 여기서는 넓은 화면만 맡는다.
+ * 좁은 화면은 바깥 틀(layout.tsx)이 이미 비워 두므로 여기서는 로고 문구와의 간격만 더한다.
  * 카드 테이블은 화면을 가득 써야 해서 이 클래스를 쓰지 않는다.
  */
 .page-top {
-  @apply sm:pt-24;
+  @apply pt-4 sm:pt-24;
 }
 
-/* 사주풀이 마크다운 출력 */
-.reading h2 {
-  @apply mt-7 mb-2.5 text-lg font-bold;
-  color: var(--accent);
+/* 사주풀이 마크다운 출력. 한 줄이 너무 길면 다음 줄을 찾기 어려워 폭을 막는다 */
+.reading {
+  @apply max-w-reading text-body;
 }
-.reading h2:first-child {
+/* Markdown.tsx 가 제목을 한 단계 내리므로 풀이의 ## 는 h3, ### 는 h4 로 온다 */
+.reading h2,
+.reading h3 {
+  @apply mt-8 mb-3 text-section;
+  color: var(--brand);
+}
+.reading > :first-child {
   @apply mt-0;
 }
-.reading h3 {
-  @apply mt-5 mb-2 text-base font-semibold;
+.reading h4 {
+  @apply mt-6 mb-2 text-title;
 }
 .reading p {
-  @apply my-3 leading-[1.85];
+  @apply my-4;
 }
 .reading ul,
 .reading ol {
-  @apply my-3 space-y-1.5 pl-5;
+  @apply my-4 space-y-2 pl-5;
 }
 .reading ul {
   @apply list-disc;
@@ -178,10 +640,9 @@ body {
 }
 .reading strong {
   @apply font-semibold;
-  color: var(--accent);
 }
 .reading table {
-  @apply my-4 w-full border-collapse text-sm;
+  @apply my-4 w-full border-collapse text-help;
 }
 .reading th,
 .reading td {
@@ -194,30 +655,16 @@ body {
 
 /* ── 카드 테이블 ────────────────────────────────────────────────────────── */
 
-/* 카드가 배경에 묻히지 않게 테두리와 그림자를 준다 */
+/* 카드가 배경에 묻히지 않게 그림자를 준다 */
 .table-card-face {
-  box-shadow: 0 2px 10px rgb(0 0 0 / 0.18);
+  box-shadow: 0 2px 10px var(--px-shadow);
 }
 
-/*
-  카드 앞면은 페이지 배경보다 밝아야 떠 보인다. surface 를 그대로 쓰면 어두운
-  모드에서 배경과 거의 같은 색이라 이름이 묻힌다.
-*/
-:root {
-  --card-face: #ffffff;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    --card-face: #3f3933;
-  }
-}
-:root[data-theme='dark'] {
-  --card-face: #35302a;
-}
-
-/* 카드 앞면 글자색 — 배경 이미지가 모드와 상관없이 짙은 적갈색이라 한 가지 색만 쓴다 */
-:root {
-  --card-ink: var(--px-cream-ink);
+/* 카드는 붉은 언덕과 밝은 하늘에 걸쳐 놓인다. 어느 쪽에서도 보이게 초점 선을 두 겹으로 그린다 */
+.table-card-focus:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px var(--surface);
 }
 
 /* 픽셀 이미지는 늘려도 흐려지지 않게 */
@@ -249,84 +696,37 @@ body {
   cursor: not-allowed;
 }
 .px-btn-compat:focus-visible {
-  outline: 2px solid var(--px-on-bg-accent);
+  outline: 2px solid var(--focus);
   outline-offset: 3px;
 }
 
 /*
-  기본 버튼 — 궁합보기 이미지 버튼과 같은 4상태 색을 CSS 로 옮긴 것.
-  글씨가 바뀌는 버튼(로딩 문구 등)은 이미지로 못 그리니 이걸 쓴다.
+  주요 버튼 — 주홍.
+  한 화면에서 가장 중요한 행동에만 쓰고, 나머지는 .btn-secondary 를 쓴다.
 */
 .px-btn {
-  @apply rounded-lg font-semibold transition;
-  background: var(--px-btn);
-  color: var(--px-btn-ink);
-  border: 2px solid var(--px-outline);
-  box-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.2);
+  @apply font-semibold transition;
+  background: var(--action);
+  color: var(--on-action);
+  border: 1px solid transparent;
+  cursor: pointer;
 }
 .px-btn:hover:not(:disabled) {
-  background: var(--px-btn-hover);
+  background: var(--action-strong);
 }
 .px-btn:active:not(:disabled) {
-  background: var(--px-btn-pressed);
-  box-shadow: inset 0 3px 0 rgb(0 0 0 / 0.2);
+  background: var(--action-pressed);
 }
 .px-btn:disabled {
-  background: var(--px-btn-disabled);
+  background: var(--border);
+  border: 1px dashed var(--border-control);
+  color: var(--text-muted);
   cursor: not-allowed;
 }
-.px-btn:focus-visible {
-  outline: 2px solid var(--px-cream);
-  outline-offset: 2px;
-}
 
-/*
-  강조 버튼 — 크림 바탕에 짙은 글자.
-
-  한 화면에 버튼이 여럿일 때 무엇을 눌러야 하는지 한눈에 보여야 한다. .px-btn 과 모양은
-  같게 두고 색만 뒤집어 서열을 만든다. 화면에서 가장 중요한 하나에만 쓴다.
-*/
-.px-btn-accent {
-  @apply rounded-lg font-semibold transition;
-  background: var(--px-cream);
-  color: var(--px-deep);
-  border: 2px solid var(--px-outline);
-  box-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.18);
-}
-.px-btn-accent:hover:not(:disabled) {
-  background: var(--px-cream-ink);
-}
-.px-btn-accent:active:not(:disabled) {
-  box-shadow: inset 0 3px 0 rgb(0 0 0 / 0.18);
-}
-.px-btn-accent:disabled {
-  background: var(--px-btn-disabled);
-  color: var(--px-btn-ink);
-  cursor: not-allowed;
-}
-.px-btn-accent:focus-visible {
-  outline: 2px solid var(--px-cream);
-  outline-offset: 3px;
-}
-
-/*
-  두 겹 테두리 — 사주풀이 칸을 분석 칸들과 구분한다.
-
-  분석 칸이 여럿 쌓인 뒤라 같은 테두리를 하나 더 두면 묻힌다. 안쪽에 크림 선을 한 겹
-  더 깔아 "여기부터는 다른 것"이라고 알린다. 안쪽 선은 내용 위에 떠야 하므로 ::before 로
-  그리고 클릭을 가로채지 않게 둔다.
-*/
+/* 금색 테두리 — 사주풀이 칸을 분석 구역들과 구분한다. 이 칸에만 쓴다 */
 .ornate {
-  position: relative;
-  border-color: var(--accent);
-}
-.ornate::before {
-  content: '';
-  position: absolute;
-  inset: 5px;
-  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
-  border-radius: 0.5rem;
-  pointer-events: none;
+  border-color: var(--gold);
 }
 
 /* ── 붉은 양의 해(2027 정미년) 들판 ─────────────────────────────────────── */
@@ -392,9 +792,9 @@ body {
   bottom: 104%;
   padding: 5px 9px;
   border: 2px solid var(--px-outline);
-  background: #fffaf0;
+  background: var(--surface);
   color: var(--px-deep);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   line-height: 1.3;
   white-space: nowrap;
@@ -459,4 +859,17 @@ body {
   image-rendering: pixelated;
   color: var(--px-cream-ink);
   pointer-events: none;
+}
+
+/*
+  움직임을 줄여 달라고 한 사용자에게는 끝난 모습만 보여 준다. 양 떼는 SheepFlock.tsx 가 따로 멈춘다.
+*/
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

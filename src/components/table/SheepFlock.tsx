@@ -296,7 +296,7 @@ function Sheep({ world, spec }: { world: World; spec: SheepSpec }) {
               style={
                 {
                   '--drift': `${side * 34}px`,
-                  '--spark': spec.red ? 'var(--px-earth)' : 'var(--px-btn)',
+                  '--spark': spec.red ? 'var(--px-earth)' : 'var(--px-spark)',
                   animationDelay: `${Math.abs(side) * 70}ms`,
                 } as React.CSSProperties
               }

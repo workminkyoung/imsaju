@@ -45,7 +45,8 @@ export default function AdminPage() {
   const [data, setData] = useState<PromptData | null>(null);
   const [template, setTemplate] = useState('');
   const [tab, setTab] = useState<Tab>('edit');
-  const [message, setMessage] = useState('');
+  /** 방금 한 일의 결과. 어느 탭에 있든 같은 자리에 보인다 */
+  const [message, setMessage] = useState<{ tone: 'success' | 'error'; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
 
   const [rendered, setRendered] = useState('');
@@ -89,7 +90,7 @@ export default function AdminPage() {
     setTestResult('');
     setTestModel('');
     setUnknownVariables([]);
-    setMessage('');
+    setMessage(null);
     setTab('edit');
     return true;
   }, []);
@@ -179,14 +180,14 @@ export default function AdminPage() {
     setTemplate('');
     setSavedTemplate('');
     setLoginError('');
-    setMessage('');
+    setMessage(null);
     setRendered('');
     setTestResult('');
   }
 
   async function save() {
     setBusy(true);
-    setMessage('');
+    setMessage(null);
     const response = await fetch('/api/admin/prompt', {
       method: 'PUT',
       headers: { 'content-type': 'application/json' },
@@ -195,8 +196,9 @@ export default function AdminPage() {
     const json = (await response.json()) as { persisted?: boolean; note?: string; error?: string };
     if (!json.error) setSavedTemplate(template);
     setMessage(
-      json.error ??
-        (json.persisted ? '저장했습니다.' : `저장했습니다. ${json.note ?? ''}`),
+      json.error
+        ? { tone: 'error', text: json.error }
+        : { tone: 'success', text: json.persisted ? '저장했습니다.' : `저장했습니다. ${json.note ?? ''}` },
     );
     setBusy(false);
   }
@@ -210,13 +212,13 @@ export default function AdminPage() {
       setTemplate(json.template);
       setSavedTemplate(json.template);
     }
-    setMessage('기본값으로 되돌렸습니다.');
+    setMessage({ tone: 'success', text: '기본값으로 되돌렸습니다.' });
     setBusy(false);
   }
 
   async function preview(run: boolean) {
     setBusy(true);
-    setMessage('');
+    setMessage(null);
     if (run) {
       setTestResult('');
       setTestModel('');
@@ -236,14 +238,17 @@ export default function AdminPage() {
     };
     if (json.rendered) setRendered(json.rendered);
     setUnknownVariables(json.unknownVariables ?? []);
-    if (json.error) setMessage(json.error);
+    if (json.error) setMessage({ tone: 'error', text: json.error });
     if (json.result) {
       setTestResult(json.result);
       setTestModel(json.model ?? '');
       setMessage(
         json.interrupted
-          ? `주의: 결과가 끝까지 나오지 않았습니다 (${json.interrupted}). 아래 내용은 잘린 것입니다.`
-          : '',
+          ? {
+              tone: 'error',
+              text: `결과가 끝까지 나오지 않았습니다 (${json.interrupted}). 아래 내용은 잘린 것입니다.`,
+            }
+          : null,
       );
     }
     setTab(run ? 'test' : 'preview');
@@ -252,30 +257,31 @@ export default function AdminPage() {
 
   if (!authed) {
     return (
-      <main className="page-top mx-auto w-full max-w-sm px-4 pb-12 sm:px-6">
+      <main className="page-top mx-auto w-full max-w-md px-4 pb-16">
         <form onSubmit={login} className="card">
-          <h2 className="text-base font-semibold">관리자 로그인</h2>
-          <p className="mt-1 text-xs text-[var(--text-muted)]">
+          <h2 className="text-section">관리자 로그인</h2>
+          <p className="mt-2 text-help text-muted">
             사주풀이 프롬프트를 편집하려면 비밀번호가 필요합니다.
           </p>
           <input
             type="password"
-            className="field mt-4"
+            aria-label="비밀번호"
+            className="field mt-6"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="비밀번호"
             autoFocus
           />
           {loginError && (
-            <p className="mt-2 text-xs" style={{ color: 'var(--accent)' }}>{loginError}</p>
+            <p role="alert" className="error-text mt-2 text-help">{loginError}</p>
           )}
           <button
             type="submit"
-            className="px-btn mt-4 w-full px-4 py-2.5 text-sm"
+            className="px-btn mt-4 w-full text-button"
           >
             로그인
           </button>
-          <p className="mt-3 text-[11px] leading-relaxed text-[var(--text-muted)]">
+          <p className="mt-4 text-meta text-muted">
             비밀번호는 서버의 <code>ADMIN_PASSWORD</code> 환경변수로 설정합니다.
             이 화면을 벗어나거나 새로고침하면 자동으로 로그아웃됩니다.
           </p>
@@ -285,23 +291,23 @@ export default function AdminPage() {
   }
 
   return (
-    <main className="page-top page-shell space-y-4 pb-12">
+    <main className="page-top page-shell space-y-12 pb-16">
       <section className="card">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-base font-semibold">프롬프트 편집</h2>
+          <h2 className="text-section">프롬프트 편집</h2>
           <div className="flex items-baseline gap-3">
             {dirty && (
-              <span className="text-xs font-medium" style={{ color: 'var(--accent)' }}>
+              <span className="text-label text-danger">
                 저장 안 됨
               </span>
             )}
-            <span className="text-xs text-[var(--text-muted)]">
+            <span className="text-help text-muted">
               {template.length.toLocaleString()}자
             </span>
             <button
               type="button"
               onClick={logout}
-              className="text-xs text-[var(--text-muted)] underline-offset-2 transition hover:text-[var(--accent)] hover:underline"
+              className="link-quiet min-h-11 text-help"
             >
               로그아웃
             </button>
@@ -309,7 +315,7 @@ export default function AdminPage() {
         </div>
 
         {/* 어느 프롬프트를 고치는지 항상 보이게 둔다 */}
-        <div className="mt-3 flex gap-2">
+        <div className="mt-6 flex gap-2">
           {data?.kinds.map((item) => {
             const active = item.id === kind;
             return (
@@ -318,13 +324,8 @@ export default function AdminPage() {
                 type="button"
                 onClick={() => setKind(item.id)}
                 disabled={busy}
-                className="flex-1 rounded-lg border px-3 py-2 text-sm transition disabled:opacity-50"
-                style={{
-                  borderColor: active ? 'var(--accent)' : 'var(--border)',
-                  background: active ? 'var(--accent-soft)' : 'transparent',
-                  color: active ? 'var(--accent)' : 'var(--text-muted)',
-                  fontWeight: active ? 600 : 400,
-                }}
+                aria-pressed={active}
+                className="choice flex-1 px-3 text-label"
               >
                 {item.label}
               </button>
@@ -333,22 +334,20 @@ export default function AdminPage() {
         </div>
 
         {data?.envOverride && (
-          <p className="mt-2 rounded-lg p-2.5 text-xs leading-relaxed"
-            style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}>
+          <p className="notice mt-2 text-help">
             환경변수가 설정돼 있어 그 값이 우선 적용됩니다. 여기서 저장해도 반영되지 않습니다.
           </p>
         )}
 
         {data && !data.storage.durable && (
-          <p className="mt-2 rounded-lg p-2.5 text-xs leading-relaxed"
-            style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}>
+          <p className="notice mt-2 text-help">
             이 서버는 디스크에 쓸 수 없어 수정본이 <strong>{data.storage.name}</strong> 에만 남습니다.
             서버가 재시작하거나 다른 인스턴스로 요청이 가면 기본값으로 돌아갑니다.
             영구 반영하려면 환경변수 <code>SAJU_PROMPT_{kind.toUpperCase()}</code> 에 넣으세요.
           </p>
         )}
 
-        <div className="mt-3 flex gap-1.5 text-xs">
+        <div className="mt-6 flex flex-wrap gap-2 text-label">
           {([
             ['edit', '편집'],
             ['preview', '미리보기 결과'],
@@ -358,32 +357,38 @@ export default function AdminPage() {
               key={value}
               type="button"
               onClick={() => setTab(value)}
-              className="rounded-md px-3 py-1.5 transition"
-              style={{
-                background: tab === value ? 'var(--accent-soft)' : 'transparent',
-                color: tab === value ? 'var(--accent)' : 'var(--text-muted)',
-                fontWeight: tab === value ? 600 : 400,
-              }}
+              aria-pressed={tab === value}
+              className="choice px-3"
             >
               {label}
             </button>
           ))}
         </div>
 
+        {message && (
+          <p
+            role={message.tone === 'error' ? 'alert' : 'status'}
+            className={`notice mt-4 text-help ${message.tone === 'error' ? 'notice-error' : 'notice-success'}`}
+          >
+            {message.text}
+          </p>
+        )}
+
         {tab === 'edit' && (
           <>
             <textarea
-              className="field mt-3 min-h-[28rem] font-mono text-xs leading-relaxed"
+              aria-label="프롬프트 내용"
+              className="field mt-3 min-h-[28rem] font-mono"
               value={template}
               onChange={(e) => setTemplate(e.target.value)}
               spellCheck={false}
             />
-            <div className="mt-3 flex flex-wrap gap-2">
+            <div className="mt-4 flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={save}
                 disabled={busy}
-                className="px-btn px-4 py-2 text-sm"
+                className="px-btn text-button"
               >
                 저장
               </button>
@@ -391,8 +396,7 @@ export default function AdminPage() {
                 type="button"
                 onClick={() => preview(false)}
                 disabled={busy}
-                className="rounded-lg border px-4 py-2 text-sm disabled:opacity-50"
-                style={{ borderColor: 'var(--border)' }}
+                className="btn-secondary text-label"
               >
                 치환 미리보기
               </button>
@@ -400,8 +404,7 @@ export default function AdminPage() {
                 type="button"
                 onClick={() => preview(true)}
                 disabled={busy}
-                className="rounded-lg border px-4 py-2 text-sm disabled:opacity-50"
-                style={{ borderColor: 'var(--border)' }}
+                className="btn-secondary text-label"
               >
                 {busy ? '실행 중…' : '샘플 사주로 테스트 실행'}
               </button>
@@ -409,24 +412,22 @@ export default function AdminPage() {
                 type="button"
                 onClick={reset}
                 disabled={busy}
-                className="ml-auto rounded-lg px-3 py-2 text-xs text-[var(--text-muted)] disabled:opacity-50"
+                className="link-quiet ml-auto px-3 py-2 text-label"
               >
                 기본값 복원
               </button>
             </div>
-            {message && <p className="mt-2.5 text-xs" style={{ color: 'var(--accent)' }}>{message}</p>}
           </>
         )}
 
         {tab === 'preview' && (
           <>
             {unknownVariables.length > 0 && (
-              <p className="mt-3 rounded-lg p-2.5 text-xs" style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}>
+              <p className="notice mt-3 text-help">
                 치환되지 않은 변수가 있습니다: {unknownVariables.map((v) => `{{${v}}}`).join(', ')} — 오타일 수 있습니다.
               </p>
             )}
-            <pre className="mt-3 max-h-[32rem] overflow-auto rounded-lg border p-3 font-mono text-[11px] leading-relaxed whitespace-pre-wrap"
-              style={{ borderColor: 'var(--border)', background: 'var(--surface-sunken)' }}>
+            <pre className="mt-3 max-h-[32rem] overflow-auto rounded-control bg-sunken p-4 font-mono text-meta whitespace-pre-wrap">
               {rendered || '「치환 미리보기」를 눌러 주세요.'}
             </pre>
           </>
@@ -436,48 +437,40 @@ export default function AdminPage() {
           <div className="mt-3">
             {testResult ? (
               <>
-                {message && (
-                  <p className="mb-3 rounded-lg p-2.5 text-xs"
-                    style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}>
-                    {message}
-                  </p>
-                )}
-                <Markdown text={testResult} className="reading text-sm" />
+                <Markdown text={testResult} className="reading" />
                 {testModel && (
-                  <p className="mt-5 border-t pt-3 text-[11px] text-[var(--text-muted)]"
-                    style={{ borderColor: 'var(--border)' }}>
+                  <p className="mt-5 border-t border-line pt-3 text-meta text-muted">
                     {testModel} 이 생성했습니다.
                   </p>
                 )}
               </>
             ) : (
-              <p className="text-xs text-[var(--text-muted)]">
-                {message || '「샘플 사주로 테스트 실행」을 눌러 주세요. 실제 Gemini를 호출합니다.'}
+              <p className="text-help text-muted">
+                {'「샘플 사주로 테스트 실행」을 눌러 주세요. 실제 Gemini를 호출합니다.'}
               </p>
             )}
           </div>
         )}
       </section>
 
-      <section className="card">
-        <h3 className="text-sm font-semibold">사용 가능한 변수</h3>
-        <dl className="mt-3 space-y-1.5">
+      <section>
+        <h3 className="text-title">사용 가능한 변수</h3>
+        <dl className="mt-4 space-y-2">
           {data?.variables.map((v) => (
-            <div key={v.key} className="grid grid-cols-[9rem_1fr] gap-2 text-xs">
-              <dt className="font-mono" style={{ color: 'var(--accent)' }}>{`{{${v.key}}}`}</dt>
-              <dd className="text-[var(--text-muted)]">{v.description}</dd>
+            <div key={v.key} className="grid gap-x-3 text-help sm:grid-cols-[11rem_1fr]">
+              <dt className="font-mono text-brand">{`{{${v.key}}}`}</dt>
+              <dd className="text-muted">{v.description}</dd>
             </div>
           ))}
         </dl>
       </section>
 
-      <section className="card">
-        <h3 className="text-sm font-semibold">고정 시스템 지시</h3>
-        <p className="mt-1 text-xs text-[var(--text-muted)]">
+      <section>
+        <h3 className="text-title">고정 시스템 지시</h3>
+        <p className="mt-1 text-help text-muted">
           모든 요청에 항상 함께 전달되며 여기서 수정할 수 없습니다.
         </p>
-        <pre className="mt-3 overflow-auto rounded-lg border p-3 font-mono text-[11px] leading-relaxed whitespace-pre-wrap"
-          style={{ borderColor: 'var(--border)', background: 'var(--surface-sunken)' }}>
+        <pre className="mt-3 overflow-auto rounded-control border border-line bg-surface p-4 font-mono text-meta whitespace-pre-wrap">
           {data?.systemInstruction}
         </pre>
       </section>

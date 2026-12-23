@@ -93,7 +93,7 @@ export function FanTuner({ config, onChange, metrics, limits }: Props) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="surface fixed bottom-4 right-4 z-[70] rounded-full border px-3 py-1.5 text-[11px] font-medium shadow-lg transition hover:opacity-100"
+        className="bg-surface fixed bottom-4 right-4 z-[70] rounded-full border px-3 py-1.5 text-[11px] font-medium shadow-lg transition hover:opacity-100"
         style={{
           borderColor: 'var(--border)',
           background: 'var(--surface)',
@@ -109,7 +109,7 @@ export function FanTuner({ config, onChange, metrics, limits }: Props) {
 
   return (
     <aside
-      className="surface fixed inset-y-0 right-0 z-[70] flex w-[min(360px,92vw)] flex-col border-l shadow-2xl"
+      className="bg-surface fixed inset-y-0 right-0 z-[70] flex w-[min(360px,92vw)] flex-col border-l shadow-2xl"
       style={{ borderColor: 'var(--border)', background: 'var(--surface)' }}
       aria-label="카드 테이블 튜너"
     >
@@ -119,14 +119,14 @@ export function FanTuner({ config, onChange, metrics, limits }: Props) {
       >
         <div>
           <h2 className="text-sm font-semibold">카드 튜너</h2>
-          <p className="mt-0.5 text-[11px] text-[var(--text-muted)]">
+          <p className="mt-0.5 text-[11px] text-muted">
             <kbd className="font-mono">{TUNER_KEY}</kbd> 또는 Esc 로 닫기
           </p>
         </div>
         <button
           type="button"
           onClick={() => setOpen(false)}
-          className="rounded-lg px-2 py-1 text-xs text-[var(--text-muted)] transition hover:text-[var(--accent)]"
+          className="rounded-lg px-2 py-1 text-xs text-muted transition hover:text-danger"
         >
           닫기
         </button>
@@ -135,7 +135,7 @@ export function FanTuner({ config, onChange, metrics, limits }: Props) {
       <div className="flex-1 overflow-y-auto px-4 py-3">
         {FAN_GROUPS.map((group) => (
           <section key={group} className="mb-5 last:mb-0">
-            <h3 className="mb-2 text-[11px] font-semibold tracking-[0.15em] text-[var(--text-muted)]">
+            <h3 className="mb-2 text-[11px] font-semibold tracking-[0.15em] text-muted">
               {group}
             </h3>
 
@@ -164,9 +164,9 @@ export function FanTuner({ config, onChange, metrics, limits }: Props) {
                             onClick={() => set('areaAlign', align.value)}
                             className="rounded-md border px-2 py-1 text-[11px] transition"
                             style={{
-                              borderColor: on ? 'var(--accent)' : 'var(--border)',
-                              background: on ? 'var(--accent-soft)' : 'transparent',
-                              color: on ? 'var(--accent)' : 'var(--text-muted)',
+                              borderColor: on ? 'var(--brand)' : 'var(--border)',
+                              background: on ? 'var(--notice)' : 'transparent',
+                              color: on ? 'var(--brand)' : 'var(--text-muted)',
                             }}
                           >
                             {align.label}
@@ -175,7 +175,7 @@ export function FanTuner({ config, onChange, metrics, limits }: Props) {
                       })}
                     </div>
                   </div>
-                  <p className="mt-1 text-[10px] leading-relaxed text-[var(--text-muted)]">
+                  <p className="mt-1 text-[10px] leading-relaxed text-muted">
                     남는 높이를 어느 쪽에 둘지
                   </p>
                 </div>
@@ -185,7 +185,7 @@ export function FanTuner({ config, onChange, metrics, limits }: Props) {
         ))}
 
         <section className="mb-5">
-          <h3 className="mb-2 text-[11px] font-semibold tracking-[0.15em] text-[var(--text-muted)]">
+          <h3 className="mb-2 text-[11px] font-semibold tracking-[0.15em] text-muted">
             계산 결과
           </h3>
           {metrics ? (
@@ -203,9 +203,9 @@ export function FanTuner({ config, onChange, metrics, limits }: Props) {
               <Metric label="카드 크기 상한" value={`×${metrics.maxCardScale.toFixed(2)}`} />
             </dl>
           ) : (
-            <p className="text-[11px] text-[var(--text-muted)]">아직 그려지지 않았습니다.</p>
+            <p className="text-[11px] text-muted">아직 그려지지 않았습니다.</p>
           )}
-          <p className="mt-1.5 text-[10px] leading-relaxed text-[var(--text-muted)]">
+          <p className="mt-1.5 text-[10px] leading-relaxed text-muted">
             반지름은 「최소 드러남·반지름 하한·화면 폭 비율」 중 가장 큰 값에서 출발해, 높이에
             들어가도록 깎인 결과입니다. 카드·칸 크기의 상한은 「영역」 값에서 역산되므로, 영역을
             먼저 정하고 카드를 맞추세요.
@@ -213,7 +213,7 @@ export function FanTuner({ config, onChange, metrics, limits }: Props) {
         </section>
 
         <section>
-          <h3 className="mb-2 text-[11px] font-semibold tracking-[0.15em] text-[var(--text-muted)]">
+          <h3 className="mb-2 text-[11px] font-semibold tracking-[0.15em] text-muted">
             코드로 굳히기
           </h3>
           <pre
@@ -222,7 +222,7 @@ export function FanTuner({ config, onChange, metrics, limits }: Props) {
           >
             {toSnippet(config)}
           </pre>
-          <p className="mt-1.5 text-[10px] leading-relaxed text-[var(--text-muted)]">
+          <p className="mt-1.5 text-[10px] leading-relaxed text-muted">
             fanConfig.ts 의 DEFAULT_FAN_CONFIG 를 이걸로 바꾸면 모두에게 적용됩니다. 지금 값은 이
             브라우저에만 저장돼 있습니다.
           </p>
@@ -236,7 +236,7 @@ export function FanTuner({ config, onChange, metrics, limits }: Props) {
         <button
           type="button"
           onClick={copy}
-          className="px-btn flex-1 px-3 py-2 text-xs"
+          className="px-btn min-h-0 flex-1 px-3 py-2 text-xs"
         >
           {copied ? '복사했습니다' : '코드 복사'}
         </button>
@@ -302,9 +302,9 @@ function Row({
           }}
           className="w-20 rounded-md border px-2 py-1 text-right text-xs outline-none"
           style={{
-            borderColor: over ? 'var(--accent)' : changed ? 'var(--accent)' : 'var(--border)',
+            borderColor: over ? 'var(--brand)' : changed ? 'var(--brand)' : 'var(--border)',
             background: 'var(--surface-sunken)',
-            color: changed || over ? 'var(--accent)' : 'var(--text)',
+            color: changed || over ? 'var(--brand)' : 'var(--text)',
           }}
         />
       </div>
@@ -316,10 +316,10 @@ function Row({
         step={field.step}
         onChange={(e) => onChange(clamp(Number(e.target.value)))}
         className="mt-1.5 w-full"
-        style={{ accentColor: 'var(--accent)' }}
+        style={{ accentColor: 'var(--brand)' }}
         aria-label={field.label}
       />
-      <p className="text-[10px] leading-relaxed text-[var(--text-muted)]">
+      <p className="text-[10px] leading-relaxed text-muted">
         {field.hint}
         {limit && (
           <span className="opacity-70">
@@ -331,7 +331,7 @@ function Row({
         )}
       </p>
       {over && (
-        <p className="mt-0.5 text-[10px] leading-relaxed" style={{ color: 'var(--accent)' }}>
+        <p className="mt-0.5 text-[10px] leading-relaxed" style={{ color: 'var(--brand)' }}>
           카드 영역을 넘습니다. 영역을 넓히거나 {max}
           {unit} 이하로 낮추세요.
         </p>
@@ -343,7 +343,7 @@ function Row({
 function Metric({ label, value }: { label: string; value: string }) {
   return (
     <>
-      <dt className="text-[var(--text-muted)]">{label}</dt>
+      <dt className="text-muted">{label}</dt>
       <dd className="text-right font-medium">{value}</dd>
     </>
   );

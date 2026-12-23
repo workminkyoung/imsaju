@@ -19,7 +19,9 @@ function inline(text: string): string {
   return escapeHtml(text)
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
     .replace(/(^|[^*])\*([^*]+)\*/g, '$1<em>$2</em>')
-    .replace(/`([^`]+)`/g, '<code>$1</code>');
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    // 한자만 명조로. <Hanja> 와 같은 규칙이다.
+    .replace(/\p{Script=Han}+/gu, '<span class="hanja">$&</span>');
 }
 
 function renderTable(rows: string[]): string {
